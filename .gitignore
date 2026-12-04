@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+# The Consultation plaintext never leaves this computer. Only its encrypted form is committed.
+private/
+.env
+*.log
+shots/

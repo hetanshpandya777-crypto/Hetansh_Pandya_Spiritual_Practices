@@ -1,0 +1,12 @@
+---
+// The printer's flower used on title pages, chapter heads and the colophon.
+const { wide = false } = Astro.props;
+---
+<svg class:list={['ornament', { wide }]} viewBox="0 0 240 24" aria-hidden="true" focusable="false">
+  <line x1="0" y1="12" x2="88" y2="12" class="o-line" />
+  <line x1="152" y1="12" x2="240" y2="12" class="o-line" />
+  <circle cx="96" cy="12" r="2" class="o-dot" />
+  <circle cx="144" cy="12" r="2" class="o-dot" />
+  <path d="M120 2 L131 12 L120 22 L109 12 Z" class="o-frame" />
+  <path d="M120 7 L125.5 12 L120 17 L114.5 12 Z" class="o-seed" />
+</svg>

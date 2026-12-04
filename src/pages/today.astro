@@ -1,0 +1,65 @@
+---
+import Book from '../layouts/Book.astro';
+import Ornament from '../components/Ornament.astro';
+import { mantras, href } from '../lib/content';
+const daily = mantras.filter((m) => m.daily);
+const tithi = mantras.filter((m) => m.tithi);
+---
+<Book title="Today" section="today">
+  <div class="page">
+    <header class="today-date">
+      <p class="weekday" id="weekday">Today</p>
+      <p class="date" id="date"></p>
+      <Ornament />
+    </header>
+
+    <section aria-labelledby="obs-h">
+      <h2 class="section" id="obs-h">For this weekday</h2>
+      <div id="observances">
+        <p class="lede" id="obs-locked">Weekday observances are part of the locked Consultation. <a href={href('/consultation/')}>Open it on this device</a> and they will show here each day.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="daily-h">
+      <h2 class="section" id="daily-h">Every day</h2>
+      <ul class="ref-list">
+        {daily.map((m) => (
+          <li><a href={`${href('/mantras/')}#${m.id}`}>{m.note}<span class="tally" data-tally={m.id} data-count={m.count ?? ''}></span></a></li>
+        ))}
+      </ul>
+      <p style="margin-top:1.5rem"><a class="btn solid" href={href('/puja/')}>Begin today's puja</a></p>
+    </section>
+
+    <section aria-labelledby="tithi-h">
+      <h2 class="section" id="tithi-h">By tithi</h2>
+      <p class="lede small" style="margin-bottom:1rem">This page does not work out the tithi or nakshatra. Check your panchang, then use this list.</p>
+      <ul class="ref-list">
+        {tithi.map((m) => <li><a href={`${href('/mantras/')}#${m.id}`}>{m.note}</a></li>)}
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    import { openRemembered } from '../scripts/lock';
+    import { tallies, describe } from '../scripts/japa';
+    const now = new Date();
+    document.getElementById('weekday')!.textContent = now.toLocaleDateString('en-IN', { weekday: 'long' });
+    document.getElementById('date')!.textContent = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const t = tallies();
+    document.querySelectorAll<HTMLElement>('[data-tally]').forEach((el) => {
+      el.textContent = describe(t[el.dataset.tally!] || 0, Number(el.dataset.count) || null);
+    });
+    openRemembered().then((c) => {
+      if (!c) return;
+      const box = document.getElementById('observances')!;
+      const items = c.weekdays[String(now.getDay())] || [];
+      box.replaceChildren();
+      if (!items.length) {
+        const p = document.createElement('p'); p.className = 'lede';
+        p.textContent = 'The consultation gives nothing particular for this weekday.';
+        box.append(p);
+      }
+      for (const s of items) { const p = document.createElement('p'); p.className = 'observance'; p.textContent = s; box.append(p); }
+    });
+  </script>
+</Book>

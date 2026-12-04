@@ -1,0 +1,22 @@
+---
+import Book from '../layouts/Book.astro';
+import Ornament from '../components/Ornament.astro';
+import { misc } from '../lib/content';
+---
+<Book title="Misc">
+  <div class="page">
+    <header class="chapter-head">
+      <h1>Misc</h1>
+      <Ornament />
+    </header>
+    <ul class="rules">
+      {misc.map((m, i) => (
+        <li class="unit" id={`r${i + 1}`}>
+          {m.text}
+          {m.children.length > 0 && <ol>{m.children.map((c) => <li>{c}</li>)}</ol>}
+        </li>
+      ))}
+      <span data-v-end hidden></span>
+    </ul>
+  </div>
+</Book>

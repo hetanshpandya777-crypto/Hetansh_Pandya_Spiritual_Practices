@@ -1,0 +1,181 @@
+---
+import Book from '../../layouts/Book.astro';
+import Ornament from '../../components/Ornament.astro';
+import Lines from '../../components/Lines.astro';
+import { texts, STEPS, href } from '../../lib/content';
+export function getStaticPaths() { return texts.map((t) => ({ params: { slug: t.slug }, props: { t } })); }
+const { t } = Astro.props as { t: (typeof texts)[number] };
+const step = STEPS.find((s) => s.key === t.step)!;
+const numbered = t.blocks.filter((b) => b.kind === 'verse' && b.n);
+const rail = t.unit !== 'names' && numbered.length >= 16;
+const unitOne = t.unit === 'shlokas' ? 'Shloka' : t.unit === 'names' ? 'Name' : 'Verse';
+---
+<Book title={t.title}>
+  <article class="page text" data-slug={t.slug} data-unit={unitOne} data-total={t.count}>
+    <header class="chapter-head">
+      <p class="step">{step.label}</p>
+      <h1>{t.title}</h1>
+      <Ornament />
+      {!t.pending && t.count > 0 && <p class="extent">{t.count} {t.unit}</p>}
+    </header>
+
+    {!t.pending && <p class="resume" hidden><button class="btn" type="button" id="resume"></button></p>}
+
+    <div class="reading" id="reading">
+      {t.blocks.map((b) =>
+        b.kind === 'heading' ? <h2 class="unit speaker" id={b.id}>{b.text}</h2>
+        : b.kind === 'note' ? <p class="unit text-note" id={b.id}>{b.text}</p>
+        : b.kind === 'rule' ? <div class="unit text-rule" id={b.id}><Ornament /></div>
+        : <p class="unit verse" id={b.id} data-n={b.n}><Lines lines={b.lines} /></p>
+      )}
+      <span data-v-end hidden></span>
+    </div>
+
+    {t.pending && (
+      <div class="awaiting-text">
+        <strong>Text to be added</strong>
+        <p>The manual has this title but not yet its text. Add it to the source file and it will appear here.</p>
+        <p style="margin-top:1.5rem"><a class="btn" href={href('/')}>Back to contents</a></p>
+      </div>
+    )}
+
+    {rail && (
+      <nav class="rail" aria-label={`${unitOne} numbers`}>
+        {numbered.map((b) => b.kind === 'verse' && (
+          <a href={`#${b.id}`} class:list={[{ ten: b.n! % 10 === 0 }]} data-n={b.n} aria-label={`${unitOne} ${b.n}`}><span>{b.n}</span></a>
+        ))}
+      </nav>
+    )}
+  </article>
+
+  {!t.pending && (
+    <div class="reader-bar" id="reader-bar">
+      <div class="reader-progress" aria-hidden="true"><i id="progress"></i></div>
+      <div class="reader-controls">
+        <button type="button" id="prev" aria-label="Previous" hidden>Back</button>
+        <span class="where" id="where" aria-live="polite"></span>
+        <button type="button" id="smaller" aria-label="Smaller text">A−</button>
+        <button type="button" id="larger" aria-label="Larger text">A+</button>
+        <button type="button" id="mode" aria-pressed="false">One at a time</button>
+        <button type="button" id="next" aria-label="Next" hidden>Next</button>
+      </div>
+    </div>
+  )}
+
+  <script>
+    const art = document.querySelector<HTMLElement>('article.text')!;
+    const reading = document.getElementById('reading')!;
+    const bar = document.getElementById('reader-bar');
+    if (bar) {
+      document.body.classList.add('has-reader');
+      const slug = art.dataset.slug!, unitName = art.dataset.unit!, total = Number(art.dataset.total) || 0;
+      const units = [...reading.querySelectorAll<HTMLElement>('.unit')];
+      const stops = units.filter((u) => u.classList.contains('verse'));
+      const $ = (id: string) => document.getElementById(id)!;
+      const where = $('where'), progress = $('progress'), mode = $('mode'), prev = $('prev') as HTMLButtonElement, next = $('next') as HTMLButtonElement;
+      const rail = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
+      const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+      const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
+      let at = 0;
+
+      const label = (u: HTMLElement) => {
+        const i = stops.indexOf(u);
+        // The verse number, when the manual prints one; otherwise the passage's place in the text.
+        if (u.dataset.n && unitName !== 'Name') return `${unitName} ${u.dataset.n}${total ? ` of ${total}` : ''}`;
+        return `Passage ${i + 1} of ${stops.length}`;
+      };
+      const show = (i: number, save = true) => {
+        at = Math.max(0, Math.min(stops.length - 1, i));
+        const u = stops[at];
+        where.textContent = label(u);
+        progress.style.width = `${((at + 1) / stops.length) * 100}%`;
+        const n = Number(u.dataset.n) || 0;
+        rail.forEach((a) => { const m = Number(a.dataset.n); a.classList.toggle('read', m < n); a.classList.toggle('now', m === n); });
+        if (document.body.classList.contains('focus-mode')) {
+          units.forEach((x) => x.classList.remove('current'));
+          u.classList.add('current');
+          prev.disabled = at === 0; next.disabled = at === stops.length - 1;
+        }
+        if (save) set(`sp:at:${slug}`, u.id);
+      };
+
+      // Continuous reading: the verse crossing the middle of the screen is "where I am".
+      let ticking = false, quiet = 0;
+      const locate = () => {
+        ticking = false;
+        if (document.body.classList.contains('focus-mode') || Date.now() < quiet) return;
+        const mid = innerHeight * 0.45;
+        let best = 0, gap = Infinity;
+        stops.forEach((s, i) => { const r = s.getBoundingClientRect(); const g = r.top > mid ? r.top - mid : r.bottom < mid ? mid - r.bottom : 0; if (g < gap) { gap = g; best = i; } });
+        show(best, scrollY > 200);
+      };
+      addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(locate); } }, { passive: true });
+
+      const setMode = (focus: boolean) => {
+        document.body.classList.toggle('focus-mode', focus);
+        mode.setAttribute('aria-pressed', String(focus));
+        mode.textContent = focus ? 'Whole text' : 'One at a time';
+        prev.hidden = next.hidden = !focus;
+        set('sp:mode', focus ? 'focus' : 'scroll');
+        if (focus) { show(at); scrollTo({ top: 0 }); }
+        else { units.forEach((x) => x.classList.remove('current')); stops[at].scrollIntoView({ block: 'center' }); }
+      };
+      mode.addEventListener('click', () => setMode(!document.body.classList.contains('focus-mode')));
+      prev.addEventListener('click', () => show(at - 1));
+      next.addEventListener('click', () => show(at + 1));
+      addEventListener('keydown', (e) => {
+        if (!document.body.classList.contains('focus-mode') || e.altKey || e.metaKey || e.ctrlKey) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); show(at + 1); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); show(at - 1); }
+      });
+      let x0 = 0, y0 = 0;
+      reading.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      reading.addEventListener('touchend', (e) => {
+        if (!document.body.classList.contains('focus-mode')) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) show(at + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      // Text size, shared across the book.
+      const sizes = [0.9, 1, 1.15, 1.3, 1.5];
+      const resize = (d: number) => {
+        const cur = Number(getComputedStyle(document.documentElement).getPropertyValue('--reader-scale')) || 1;
+        const i = Math.max(0, Math.min(sizes.length - 1, sizes.indexOf(sizes.reduce((a, b) => (Math.abs(b - cur) < Math.abs(a - cur) ? b : a))) + d));
+        document.documentElement.style.setProperty('--reader-scale', String(sizes[i]));
+        set('sp:size', String(sizes[i]));
+      };
+      $('smaller').addEventListener('click', () => resize(-1));
+      $('larger').addEventListener('click', () => resize(1));
+
+      // Where to open: a deep link wins, then the saved place is offered, never forced.
+      const jump = (id: string, mark = false) => {
+        const u = document.getElementById(id); if (!u) return;
+        const i = stops.indexOf(u as HTMLElement);
+        if (i >= 0) at = i;
+        quiet = Date.now() + 400; // let the jump land before scrolling decides where we are
+        show(at);
+        if (!document.body.classList.contains('focus-mode')) u.scrollIntoView({ block: 'center' });
+        if (mark) u.classList.add('found');
+      };
+      show(0, false);
+      if (get('sp:mode') === 'focus') setMode(true);
+      const saved = get(`sp:at:${slug}`);
+      if (location.hash.length > 1) jump(location.hash.slice(1), true);
+      else if (saved && saved !== stops[0].id && document.getElementById(saved)) {
+        const btn = $('resume'); const u = document.getElementById(saved)!;
+        btn.textContent = `Resume at ${label(u).replace(/ of \d+$/, '').toLowerCase()}`;
+        btn.parentElement!.hidden = false;
+        btn.addEventListener('click', () => { btn.parentElement!.hidden = true; jump(saved); });
+        if (document.body.classList.contains('focus-mode')) { btn.parentElement!.hidden = true; jump(saved); }
+      }
+      addEventListener('hashchange', () => jump(location.hash.slice(1), true));
+      rail.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', a.hash); jump(a.hash.slice(1)); }));
+
+      // Keep the screen awake while the text is open.
+      let lock: any = null;
+      const wake = async () => { try { lock = await (navigator as any).wakeLock?.request('screen'); } catch {} };
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+      wake();
+    }
+  </script>
+</Book>

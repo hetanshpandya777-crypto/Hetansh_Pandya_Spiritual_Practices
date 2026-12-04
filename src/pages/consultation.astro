@@ -1,0 +1,64 @@
+---
+import Book from '../layouts/Book.astro';
+import Ornament from '../components/Ornament.astro';
+---
+<Book title="Consultation">
+  <div class="page">
+    <header class="chapter-head">
+      <h1>Consultation</h1>
+      <Ornament />
+    </header>
+
+    <section class="lock" id="lock">
+      <p class="lede">This section is encrypted. It opens only on this device, with your passphrase.</p>
+      <form id="lock-form">
+        <div>
+          <label for="pass">Passphrase</label>
+          <input id="pass" type="password" autocomplete="current-password" required />
+        </div>
+        <label class="check"><input type="checkbox" id="remember" checked /> Keep it open on this device</label>
+        <p class="error" id="lock-error" role="alert"></p>
+        <button class="btn solid" type="submit">Open the consultation</button>
+      </form>
+    </section>
+
+    <section id="consultation" hidden>
+      <div id="remedies"></div>
+      <p style="margin-top:2rem;text-align:center"><button class="btn quiet" type="button" id="relock">Lock on this device</button></p>
+    </section>
+  </div>
+
+  <script>
+    import { openRemembered, openWith, forget, type Consultation } from '../scripts/lock';
+    const lock = document.getElementById('lock')!, out = document.getElementById('consultation')!, list = document.getElementById('remedies')!;
+    const el = (tag: string, text?: string, cls?: string) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+
+    function render(c: Consultation) {
+      list.replaceChildren();
+      for (const g of c.groups) {
+        const sec = el('section', undefined, 'remedy');
+        sec.append(el('h2', g.title));
+        let ul: HTMLElement | null = null;
+        for (const b of g.blocks) {
+          if (b.kind === 'li' || b.kind === 'li2') {
+            if (!ul) { ul = el('ul'); sec.append(ul); }
+            ul.append(el('li', b.text, b.kind === 'li2' ? 'sub' : ''));
+          } else { ul = null; sec.append(el(b.kind === 'sub' ? 'h3' : 'p', b.text)); }
+        }
+        list.append(sec);
+      }
+      lock.hidden = true; out.hidden = false;
+    }
+
+    openRemembered().then((c) => c && render(c));
+    document.getElementById('lock-form')!.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('lock-error')!;
+      err.textContent = 'Opening…';
+      const c = await openWith((document.getElementById('pass') as HTMLInputElement).value, (document.getElementById('remember') as HTMLInputElement).checked);
+      if (c) { err.textContent = ''; render(c); }
+      else err.textContent = 'That passphrase does not open it. Check it and try again.';
+    });
+    document.getElementById('relock')!.addEventListener('click', () => { forget(); list.replaceChildren(); out.hidden = true; lock.hidden = false; });
+  </script>
+</Book>

@@ -1,0 +1,390 @@
+/* Spiritual Practices: one stylesheet for the whole book.
+   Two inks on paper, the way a devotional press printed: black for the words,
+   vermilion for dandas, verse numbers and rubrics. */
+
+:root {
+  --paper: #efe5cc;
+  --paper-deep: #e5d8b6;
+  --ink: #2b1b14;
+  --ink-soft: #5a4437;
+  --sindoor: #b12c17;
+  --maroon: #6a1522;
+  --indigo: #232d62;
+  --gold: #8f6c1e;
+  --rule: #b9a373;
+  --fill: #6a1522;
+  --on-fill: #f3ead3;
+
+  --text: 'Tiro Devanagari Sanskrit', 'Iowan Old Style', Georgia, serif;
+  --display: 'Cormorant Garamond', 'Tiro Devanagari Sanskrit', Georgia, serif;
+
+  --reader-scale: 1;
+  --measure: 38rem;
+  --head-h: 3.5rem;
+  --foot-h: 0rem;
+  color-scheme: light;
+}
+
+:root[data-theme='predawn'] {
+  --paper: #17100c;
+  --paper-deep: #221811;
+  --ink: #e4d4b0;
+  --ink-soft: #b3a07e;
+  --sindoor: #e8704c;
+  --maroon: #ecc08f;
+  --indigo: #aeb8f0;
+  --gold: #c9a24d;
+  --rule: #5b4a30;
+  --fill: #7c2414;
+  --on-fill: #f1e2bf;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--head-h) + 1.5rem); }
+
+body {
+  font-variant-numeric: lining-nums;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  min-height: 100dvh;
+  padding-bottom: calc(var(--foot-h) + env(safe-area-inset-bottom));
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--indigo); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--sindoor); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--sindoor); outline-offset: 3px; border-radius: 2px; }
+main:focus { outline: none; }
+[hidden] { display: none !important; }
+
+.skip { position: absolute; left: -999rem; top: 0; background: var(--ink); color: var(--paper); padding: 0.75rem 1rem; z-index: 50; }
+.skip:focus { left: 0.5rem; top: 0.5rem; }
+
+/* ---------- Running head and navigation ---------- */
+
+.running-head {
+  position: sticky; top: 0; z-index: 20;
+  height: var(--head-h);
+  display: flex; align-items: center; gap: 1.5rem;
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  transition: background-color 0.6s ease;
+}
+.book-title {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: 1.35rem; color: var(--maroon); text-decoration: none; white-space: nowrap;
+}
+.head-nav { display: none; gap: 1.75rem; margin-left: auto; }
+.head-nav a, .foot-nav a, .tool {
+  font-family: var(--display); font-weight: 600; font-size: 1.125rem;
+  color: var(--ink); text-decoration: none; background: none; border: 0; cursor: pointer;
+  min-height: 44px; display: inline-flex; align-items: center; padding: 0 0.25rem;
+}
+.head-nav a[aria-current], .foot-nav a[aria-current], .tool[aria-current] { color: var(--sindoor); }
+.head-nav a[aria-current] { box-shadow: inset 0 -2px 0 var(--sindoor); }
+.head-tools { display: flex; gap: 1rem; margin-left: auto; }
+.tool:hover, .head-nav a:hover, .foot-nav a:hover { color: var(--sindoor); }
+
+.foot-nav {
+  position: fixed; inset: auto 0 0 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--paper); border-top: 1px solid var(--rule);
+  padding-bottom: env(safe-area-inset-bottom);
+  transition: background-color 0.6s ease;
+}
+.foot-nav a { justify-content: center; height: 3.25rem; }
+.foot-nav a[aria-current] { box-shadow: inset 0 2px 0 var(--sindoor); }
+@media (max-width: 47.99rem) { :root { --foot-h: 3.25rem; } }
+@media (min-width: 48rem) {
+  .head-nav { display: flex; }
+  .head-tools { margin-left: 0; }
+  .foot-nav { display: none; }
+}
+
+/* ---------- Page furniture ---------- */
+
+main { padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 5vw, 2.5rem) 5rem; }
+.page { max-width: var(--measure); margin: 0 auto; }
+.page.wide { max-width: 46rem; }
+
+.ornament { display: block; width: 10rem; height: 1rem; margin: 0 auto; }
+.ornament.wide { width: min(15rem, 70%); }
+.o-line { stroke: var(--gold); stroke-width: 1; }
+.o-dot { fill: var(--gold); }
+.o-frame { fill: none; stroke: var(--gold); stroke-width: 1; }
+.o-seed { fill: var(--sindoor); }
+
+/* The double-ruled frame of a title page. */
+.frame {
+  position: relative;
+  border: 1px solid var(--gold);
+  outline: 3px double var(--gold);
+  outline-offset: 5px;
+  margin: 8px;
+  padding: clamp(2rem, 7vw, 4rem) clamp(1.25rem, 6vw, 3.5rem);
+  text-align: center;
+}
+
+.title-page h1 {
+  font-family: var(--display); font-weight: 600;
+  font-size: clamp(2.75rem, 11vw, 5rem); line-height: 0.95; letter-spacing: -0.01em;
+  color: var(--maroon); margin: 1.5rem 0 1rem;
+}
+.title-page .sub { font-family: var(--display); font-style: italic; font-size: 1.35rem; color: var(--ink-soft); margin-bottom: 1.75rem; }
+.title-page .imprint { margin-top: 1.75rem; font-size: 0.95rem; color: var(--ink-soft); }
+
+.chapter-head { text-align: center; margin-bottom: 3rem; }
+.chapter-head .step { font-family: var(--display); font-style: italic; font-size: 1.125rem; color: var(--sindoor); }
+.chapter-head h1 {
+  font-family: var(--display); font-weight: 600; color: var(--maroon);
+  font-size: clamp(2.1rem, 7.5vw, 3.25rem); line-height: 1.05; margin: 0.5rem 0 1rem; text-wrap: balance;
+}
+.chapter-head .extent { color: var(--ink-soft); font-size: 1rem; margin-top: 1rem; }
+
+h2.section {
+  font-family: var(--display); font-weight: 600; font-size: 1.75rem; line-height: 1.2;
+  color: var(--maroon); margin: 3rem 0 1rem;
+}
+.lede { color: var(--ink-soft); }
+.small { font-size: 0.95rem; color: var(--ink-soft); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: 0.4rem 1.25rem; border: 1px solid var(--maroon); background: transparent;
+  color: var(--maroon); font-family: var(--display); font-weight: 600; font-size: 1.125rem;
+  text-decoration: none; cursor: pointer; border-radius: 0;
+}
+.btn:hover { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+.btn.solid { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+.btn.solid:hover { background: var(--sindoor); border-color: var(--sindoor); color: var(--paper); }
+.btn.quiet { border-color: var(--rule); color: var(--ink); }
+.btn.quiet:hover { background: var(--paper-deep); color: var(--ink); }
+.btn[aria-pressed='true'] { background: var(--paper-deep); border-color: var(--maroon); }
+
+/* ---------- Contents ---------- */
+
+.contents { margin-top: 4rem; }
+.contents-step { margin-top: 2.5rem; }
+.contents-step h2 {
+  display: flex; align-items: baseline; gap: 0.75rem;
+  font-family: var(--display); font-weight: 600; font-size: 1.5rem; line-height: 1.25; color: var(--maroon);
+  padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule);
+}
+.contents-step h2 .num { color: var(--sindoor); font-style: italic; font-weight: 500; min-width: 1.5rem; }
+.toc li { border-bottom: 1px dotted var(--rule); }
+.toc a {
+  display: flex; align-items: baseline; gap: 0.5rem; min-height: 3rem; padding: 0.6rem 0;
+  color: var(--ink); text-decoration: none;
+}
+.toc a:hover .name { color: var(--sindoor); }
+.toc .name { flex: 1; }
+.toc .extent { color: var(--ink-soft); font-size: 0.95rem; white-space: nowrap; font-style: italic; }
+.toc .awaiting .name { color: var(--ink-soft); }
+.plain-step { padding: 0.6rem 0; color: var(--ink-soft); }
+
+.colophon { margin-top: 5rem; text-align: center; color: var(--ink-soft); font-size: 0.95rem; }
+.colophon p { margin-top: 1.25rem; }
+
+/* ---------- The text itself ---------- */
+
+.reading { font-size: calc(1.2rem * var(--reader-scale)); line-height: 1.75; }
+.reading [lang='sa'] { font-size: 1.12em; line-height: 1.9; }
+.unit { scroll-margin-top: calc(var(--head-h) + 2rem); }
+.verse { margin: 0 0 1.5em; padding-left: 0; position: relative; }
+.verse .line { display: block; padding-left: 1.25em; text-indent: -1.25em; overflow-wrap: anywhere; }
+.rb { color: var(--sindoor); }
+.vn { color: var(--sindoor); white-space: nowrap; }
+.speaker {
+  font-family: var(--display); font-style: italic; font-weight: 500; font-size: 1.2em;
+  color: var(--sindoor); margin: 2.25em 0 0.75em;
+}
+.text-note { color: var(--ink-soft); font-style: italic; font-size: 0.92em; margin: 0 0 1.5em; }
+.text-rule { margin: 2.5em 0; }
+.unit:target .line, .unit.found .line { background: color-mix(in srgb, var(--gold) 22%, transparent); }
+
+.awaiting-text { text-align: center; color: var(--ink-soft); margin: 3rem 0; }
+.awaiting-text strong { display: block; font-family: var(--display); font-size: 1.5rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; }
+
+/* Verse rail: one tick per shloka down the right edge on wide screens. */
+.rail { display: none; }
+@media (min-width: 64rem) {
+  .rail {
+    display: flex; flex-direction: column; position: fixed; right: 1.25rem;
+    top: calc(var(--head-h) + 1.5rem); bottom: 5.5rem; width: 2.25rem; z-index: 5;
+  }
+  .rail a { flex: 1; min-height: 2px; display: flex; align-items: center; justify-content: flex-end; text-decoration: none; position: relative; }
+  .rail a::after { content: ''; width: 0.5rem; height: 1px; background: var(--rule); }
+  .rail a.ten::after { width: 0.9rem; background: var(--ink-soft); }
+  .rail a.ten span { position: absolute; right: 1.2rem; font-size: 0.7rem; color: var(--ink-soft); line-height: 1; }
+  .rail a:not(.ten) span { display: none; }
+  .rail a.read::after { background: var(--sindoor); }
+  .rail a.now::after { width: 1.5rem; height: 2px; background: var(--sindoor); }
+  .rail a:hover::after { width: 1.5rem; background: var(--maroon); }
+}
+
+/* Reader bar */
+.reader-bar {
+  position: fixed; left: 0; right: 0; bottom: calc(var(--foot-h) + env(safe-area-inset-bottom)); z-index: 15;
+  background: var(--paper); border-top: 1px solid var(--rule);
+  transition: background-color 0.6s ease;
+}
+.reader-progress { height: 2px; background: var(--rule); }
+.reader-progress i { display: block; height: 100%; width: 0; background: var(--sindoor); transition: width 0.3s ease; }
+.reader-controls { display: flex; align-items: center; gap: 0.25rem; padding: 0 clamp(0.5rem, 3vw, 2rem); max-width: 60rem; margin: 0 auto; }
+.reader-controls .where { flex: 1; font-size: 0.95rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 0.5rem; }
+.reader-controls button {
+  min-width: 44px; min-height: 44px; background: none; border: 0; cursor: pointer;
+  font-family: var(--display); font-weight: 600; font-size: 1.05rem; padding: 0 0.6rem; color: var(--ink);
+}
+.reader-controls button:hover { color: var(--sindoor); }
+.reader-controls button[aria-pressed='true'] { color: var(--sindoor); box-shadow: inset 0 -2px 0 var(--sindoor); }
+.reader-controls button:disabled { opacity: 0.35; cursor: default; }
+.has-reader main { padding-bottom: 8rem; }
+@media (max-width: 35.99rem) {
+  .reader-controls { flex-wrap: wrap; justify-content: space-between; }
+  .reader-controls .where { flex: 0 0 100%; order: -1; text-align: center; padding: 0.4rem 0 0; }
+  .has-reader main { padding-bottom: 10rem; }
+}
+.resume { text-align: center; margin: -1rem 0 3rem; }
+
+/* One shloka at a time */
+.focus-mode .chapter-head, .focus-mode .rail, .focus-mode .resume { display: none; }
+.focus-mode .reading { min-height: calc(100dvh - var(--head-h) - var(--foot-h) - 12rem); display: grid; align-content: center; }
+.focus-mode .reading > * { display: none; }
+.focus-mode .reading > .current { display: block; animation: settle 0.5s ease both; }
+.focus-mode .reading { font-size: calc(1.45rem * var(--reader-scale)); }
+.focus-mode .current.verse { margin: 0; }
+@keyframes settle { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Mantras ---------- */
+
+.script-toggle { display: flex; margin-bottom: 2.5rem; border: 1px solid var(--rule); }
+.script-toggle .btn { flex: 1; border: 0; padding: 0.4rem 0.25rem; font-size: 1.05rem; white-space: nowrap; }
+.script-toggle .btn + .btn { border-left: 1px solid var(--rule); }
+.script-toggle .btn[aria-pressed='true'] { background: var(--fill); color: var(--on-fill); }
+.mantra { padding: 2.25rem 0; border-top: 1px solid var(--rule); }
+.mantra:last-of-type { border-bottom: 1px solid var(--rule); }
+.mantra .purpose { color: var(--ink-soft); font-size: 1rem; margin-bottom: 1rem; }
+.mantra .deva { font-size: calc(1.5rem * var(--reader-scale)); line-height: 1.9; color: var(--ink); }
+.mantra .latin { font-size: calc(1.15rem * var(--reader-scale)); margin-top: 0.75rem; }
+.mantra .deva + .latin { color: var(--ink-soft); }
+.mantra .line { display: block; overflow-wrap: anywhere; }
+.mantra-foot { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.mantra-foot .tally { color: var(--ink-soft); font-size: 0.95rem; }
+[data-script='deva'] .mantra.both .latin, [data-script='latin'] .mantra.both .deva { display: none; }
+[data-script='latin'] .mantra.both .latin { color: var(--ink); }
+
+/* Japa counter */
+dialog.japa {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0;
+  background: var(--paper); color: var(--ink);
+}
+dialog.japa::backdrop { background: var(--paper); }
+.japa-inner { height: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: 1rem clamp(1rem, 4vw, 2rem) calc(1rem + env(safe-area-inset-bottom)); max-width: 34rem; margin: 0 auto; }
+.japa-top { display: flex; justify-content: space-between; align-items: center; }
+.japa-text { text-align: center; font-size: 1.2rem; line-height: 1.7; max-height: 24dvh; overflow: auto; margin-top: 0.5rem; }
+.japa-text .line { display: block; }
+.bead-button {
+  align-self: center; justify-self: center; position: relative;
+  width: min(78vw, 46dvh, 22rem); aspect-ratio: 1; border-radius: 50%;
+  background: none; border: 0; cursor: pointer; padding: 0; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.bead-button svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bead { fill: none; stroke: var(--rule); stroke-width: 0.5; transition: fill 0.25s ease, stroke 0.25s ease; }
+.bead.told { fill: var(--sindoor); stroke: var(--sindoor); }
+.bead.meru { fill: var(--gold); stroke: var(--gold); }
+.bead-button .count { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.bead-button .count b { font-family: var(--display); font-weight: 600; font-size: clamp(4rem, 22vw, 6.5rem); line-height: 1; color: var(--maroon); font-variant-numeric: lining-nums; }
+.bead-button .count span { color: var(--ink-soft); font-size: 1rem; }
+.bead-button:active .count b { transform: scale(0.96); }
+.japa-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.japa-status { text-align: center; min-height: 1.7em; color: var(--sindoor); font-family: var(--display); font-style: italic; font-size: 1.2rem; }
+
+/* ---------- Today ---------- */
+
+.today-date { text-align: center; }
+.today-date .weekday { font-family: var(--display); font-weight: 600; font-size: clamp(3rem, 14vw, 5rem); line-height: 1; color: var(--maroon); }
+.today-date .date { color: var(--ink-soft); margin: 0.5rem 0 1.5rem; }
+.observance { border-left: 2px solid var(--sindoor); padding: 0.25rem 0 0.25rem 1rem; margin: 0.75rem 0; }
+.ref-list li { padding: 0.9rem 0; border-bottom: 1px dotted var(--rule); }
+.ref-list li:first-child { border-top: 1px dotted var(--rule); }
+.ref-list a { color: var(--ink); text-decoration: none; display: block; }
+.ref-list a:hover { color: var(--sindoor); }
+.ref-list .tally { display: block; color: var(--ink-soft); font-size: 0.95rem; font-style: italic; }
+
+/* ---------- Puja ---------- */
+
+.puja-steps { display: flex; justify-content: center; gap: 0.5rem; margin: 0 0 3rem; }
+.puja-steps button {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: none; cursor: pointer;
+  font-family: var(--display); font-weight: 600; font-size: 1.15rem; color: var(--ink-soft);
+}
+.puja-steps button.done { border-color: var(--sindoor); color: var(--sindoor); }
+.puja-steps button[aria-current='step'] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+.puja-step { text-align: center; min-height: 22rem; }
+.puja-step .count { font-family: var(--display); font-style: italic; color: var(--sindoor); font-size: 1.2rem; }
+.puja-step h2 { font-family: var(--display); font-weight: 600; font-size: clamp(2rem, 8vw, 3rem); line-height: 1.1; color: var(--maroon); margin: 0.5rem 0 2rem; text-wrap: balance; }
+.puja-step .toc { text-align: left; }
+.puja-step .rule-quote { margin: 0 auto 1.5rem; max-width: 26rem; }
+.puja-step:not([hidden]) { animation: settle 0.5s ease both; }
+.puja-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; }
+.lamp { width: 5.5rem; height: 6.5rem; margin: 0 auto 1.5rem; display: block; }
+.lamp .flame { fill: var(--sindoor); transform-origin: 50% 80%; animation: flicker 4s ease-in-out infinite; }
+.lamp .glow { fill: var(--gold); opacity: 0.16; }
+.lamp .bowl { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+@keyframes flicker { 0%, 100% { transform: scale(1, 1); } 40% { transform: scale(0.96, 1.05) rotate(-1deg); } 70% { transform: scale(1.03, 0.97) rotate(1deg); } }
+
+/* ---------- Rules, consultation, search ---------- */
+
+.rules > li { padding: 0.9rem 0 0.9rem 1.5rem; border-bottom: 1px dotted var(--rule); position: relative; }
+.rules > li::before { content: '॥'; position: absolute; left: 0; color: var(--sindoor); }
+.rules ol { margin: 0.75rem 0 0; counter-reset: s; }
+.rules ol li { counter-increment: s; padding: 0.3rem 0 0.3rem 2rem; position: relative; }
+.rules ol li::before { content: counter(s) '.'; position: absolute; left: 0; color: var(--sindoor); font-family: var(--display); font-style: italic; font-size: 1.15em; }
+
+.lock { text-align: center; }
+.lock form { display: grid; gap: 1rem; max-width: 22rem; margin: 2rem auto 0; text-align: left; }
+.lock label { font-size: 1rem; }
+.lock input[type='password'], .search-box input {
+  width: 100%; min-height: 48px; padding: 0.5rem 0.75rem; font: inherit; color: var(--ink);
+  background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 0;
+}
+.lock .check { display: flex; gap: 0.6rem; align-items: center; min-height: 44px; }
+.lock .check input { width: 1.25rem; height: 1.25rem; accent-color: var(--maroon); }
+.lock .error { color: var(--sindoor); min-height: 1.7em; }
+.remedy { padding: 2rem 0; border-top: 1px solid var(--rule); }
+.remedy h2 { font-family: var(--display); font-weight: 600; font-size: 1.75rem; color: var(--maroon); margin-bottom: 0.5rem; }
+.remedy h3 { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 1.3rem; color: var(--sindoor); margin: 1rem 0 0.25rem; }
+.remedy li { padding-left: 1.25rem; position: relative; margin: 0.35rem 0; }
+.remedy li::before { content: ''; position: absolute; left: 0.1rem; top: 0.75em; width: 0.4rem; height: 0.4rem; background: var(--sindoor); transform: rotate(45deg); }
+.remedy li.sub { margin-left: 1.5rem; }
+.remedy p { margin: 0.35rem 0; }
+
+.search-box { margin-bottom: 2rem; }
+.search-box label { display: block; margin-bottom: 0.5rem; }
+.results li { padding: 1rem 0; border-bottom: 1px dotted var(--rule); }
+.results a { color: var(--ink); text-decoration: none; display: block; }
+.results .from { display: block; font-family: var(--display); font-style: italic; color: var(--sindoor); font-size: 1.05rem; }
+.results mark { background: color-mix(in srgb, var(--gold) 35%, transparent); color: inherit; }
+.results a:hover .hit { color: var(--maroon); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  .running-head, .foot-nav, .reader-bar, .rail, .resume { display: none !important; }
+  body { background: #fff; color: #000; }
+}

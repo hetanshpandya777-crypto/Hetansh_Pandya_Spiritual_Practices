@@ -1,0 +1,52 @@
+---
+import Book from '../layouts/Book.astro';
+import Ornament from '../components/Ornament.astro';
+import { STEPS, texts, mantras, href, textUrl } from '../lib/content';
+const roman = ['i', 'ii', 'iii', 'iv', 'v', 'vi'];
+const extent = (t: (typeof texts)[number]) => (t.pending ? 'Text to be added' : t.count ? `${t.count} ${t.unit}` : '');
+---
+<Book section="contents">
+  <div class="page wide">
+    <section class="title-page frame" aria-labelledby="book">
+      <Ornament />
+      <h1 id="book">Spiritual Practices</h1>
+      <p class="sub">A manual of daily worship</p>
+      <Ornament wide />
+      <p class="imprint">Mantras, stotras and the order of puja, kept as they were written down.</p>
+      <p style="margin-top:2rem"><a class="btn solid" href={href('/puja/')}>Begin today's puja</a></p>
+    </section>
+
+    <section class="contents" aria-labelledby="contents-h">
+      <h2 id="contents-h" class="section" style="text-align:center;margin-top:0">Contents, in the order of puja</h2>
+      {STEPS.map((s, i) => (
+        <div class="contents-step">
+          <h2><span class="num">{roman[i]}.</span> {s.label}</h2>
+          {s.key === 'lamp' && <p class="plain-step">Dhoop or deepam.</p>}
+          {s.key === 'mantras' && (
+            <ul class="toc"><li><a href={href('/mantras/')}><span class="name">Daily Mantras to Chant</span><span class="extent">{mantras.length} mantras</span></a></li></ul>
+          )}
+          {texts.some((t) => t.step === s.key) && (
+            <ul class="toc">
+              {texts.filter((t) => t.step === s.key).map((t) => (
+                <li class:list={[{ awaiting: t.pending }]}><a href={textUrl(t.slug)}><span class="name">{t.title}</span><span class="extent">{extent(t)}</span></a></li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+      <div class="contents-step">
+        <h2>Also in this book</h2>
+        <ul class="toc">
+          <li><a href={href('/rules/')}><span class="name">Misc</span><span class="extent">Rules of practice</span></a></li>
+          <li><a href={href('/consultation/')}><span class="name">Consultation</span><span class="extent">Locked</span></a></li>
+          <li><a href={href('/today/')}><span class="name">Today</span><span class="extent">Weekday and tithi reference</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="colophon">
+      <Ornament />
+      <p>Set in Tiro Devanagari Sanskrit and Cormorant Garamond.<br />Works without a connection once opened.</p>
+    </footer>
+  </div>
+</Book>

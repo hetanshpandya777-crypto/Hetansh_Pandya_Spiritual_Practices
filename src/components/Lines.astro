@@ -1,0 +1,12 @@
+---
+// Prints lines exactly as the manual has them, with dandas and verse numbers in the second ink.
+interface Props { lines: string[]; lang?: string }
+const { lines, lang = 'sa-Latn' } = Astro.props;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const rub = (s: string) =>
+  esc(s)
+    .replace(/॥\s*[\d०-९]+\s*॥|\(\d+\)$/g, (m) => `\u0001${m}\u0002`)
+    .replace(/[।॥]/g, (m) => `<span class="rb">${m}</span>`)
+    .replace(/\u0001(.*?)\u0002/g, (_, m) => `<span class="vn">${m.replace(/<[^>]+>/g, '')}</span>`);
+---
+{lines.map((l) => <span class="line" lang={/[ऄ-हॐ]/.test(l) ? 'sa' : lang} set:html={rub(l)} />)}

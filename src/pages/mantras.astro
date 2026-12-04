@@ -1,0 +1,140 @@
+---
+import Book from '../layouts/Book.astro';
+import Ornament from '../components/Ornament.astro';
+import Lines from '../components/Lines.astro';
+import { mantras } from '../lib/content';
+---
+<Book title="Daily Mantras to Chant" section="mantras">
+  <div class="page" id="mantras" data-script="both">
+    <header class="chapter-head">
+      <p class="step">Any number god Mantra</p>
+      <h1>Daily Mantras to Chant</h1>
+      <Ornament />
+      <p class="extent">{mantras.length} mantras</p>
+    </header>
+
+    <div class="script-toggle" role="group" aria-label="Script shown">
+      <button class="btn quiet" type="button" data-set="both" aria-pressed="true">Both scripts</button>
+      <button class="btn quiet" type="button" data-set="deva" aria-pressed="false">Devanagari</button>
+      <button class="btn quiet" type="button" data-set="latin" aria-pressed="false">Transliteration</button>
+    </div>
+
+    {mantras.map((m) => (
+      <article class:list={['mantra', 'unit', { both: m.deva.length && m.latin.length }]} id={m.id} data-count={m.count ?? ''}>
+        <p class="purpose">{m.note}</p>
+        {m.deva.length > 0 && <p class="deva"><Lines lines={m.deva} /></p>}
+        {m.latin.length > 0 && <p class="latin"><Lines lines={m.latin} /></p>}
+        <div class="mantra-foot">
+          <button class="btn" type="button" data-japa={m.id}>Count japa</button>
+          <span class="tally" data-tally={m.id}></span>
+        </div>
+      </article>
+    ))}
+    <span data-v-end hidden></span>
+  </div>
+
+  <dialog class="japa" id="japa" aria-labelledby="japa-title">
+    <div class="japa-inner">
+      <div>
+        <div class="japa-top">
+          <button class="btn quiet" type="button" id="japa-close">Close</button>
+          <span class="small" id="japa-title"></span>
+        </div>
+        <div class="japa-text" id="japa-text"></div>
+      </div>
+      <button class="bead-button" type="button" id="bead" aria-describedby="japa-status">
+        <svg viewBox="0 0 100 100" id="mala" aria-hidden="true"></svg>
+        <span class="count"><b id="japa-n">0</b><span id="japa-of"></span></span>
+      </button>
+      <div>
+        <p class="japa-status" id="japa-status" aria-live="polite"></p>
+        <div class="japa-foot">
+          <button class="btn quiet" type="button" id="japa-undo">Undo one</button>
+          <button class="btn quiet" type="button" id="japa-reset">Start again</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    import { tallies, setTally, describe } from '../scripts/japa';
+    const page = document.getElementById('mantras')!;
+    const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+
+    // Script toggle
+    const buttons = [...page.querySelectorAll<HTMLButtonElement>('[data-set]')];
+    const setScript = (s: string) => {
+      page.dataset.script = s;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === s)));
+      try { localStorage.setItem('sp:script', s); } catch {}
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => setScript(b.dataset.set!)));
+    setScript(get('sp:script') || 'both');
+
+    // Tallies on the page
+    const paint = () => {
+      const t = tallies();
+      page.querySelectorAll<HTMLElement>('[data-tally]').forEach((el) => {
+        const art = el.closest<HTMLElement>('.mantra')!;
+        el.textContent = describe(t[el.dataset.tally!] || 0, Number(art.dataset.count) || null);
+      });
+    };
+    paint();
+
+    // The counter
+    const dlg = document.getElementById('japa') as HTMLDialogElement;
+    const $ = (id: string) => document.getElementById(id)!;
+    const mala = $('mala'), nEl = $('japa-n'), ofEl = $('japa-of'), status = $('japa-status');
+    let id = '', n = 0, target: number | null = null, beads = 108;
+    let lock: any = null;
+
+    const draw = () => {
+      const NS = 'http://www.w3.org/2000/svg';
+      mala.replaceChildren();
+      const r = Math.min(2.4, (Math.PI * 92) / (beads + 1) / 2.6);
+      for (let i = 0; i < beads; i++) {
+        const a = ((i + 1) / (beads + 1)) * Math.PI * 2 - Math.PI / 2; // the gap at the top is the meru bead's
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', String(50 + 46 * Math.cos(a))); c.setAttribute('cy', String(50 + 46 * Math.sin(a)));
+        c.setAttribute('r', String(r)); c.setAttribute('class', 'bead');
+        mala.append(c);
+      }
+      const meru = document.createElementNS(NS, 'circle');
+      meru.setAttribute('cx', '50'); meru.setAttribute('cy', '4'); meru.setAttribute('r', String(Math.max(1.6, r * 1.25))); meru.setAttribute('class', 'bead meru');
+      mala.append(meru);
+    };
+    const render = () => {
+      const inRound = n === 0 ? 0 : ((n - 1) % beads) + 1;
+      mala.querySelectorAll('.bead:not(.meru)').forEach((b, i) => b.classList.toggle('told', i < inRound));
+      nEl.textContent = String(n);
+      const done = Math.floor(n / beads);
+      ofEl.textContent = !target ? 'counting freely' : n <= target ? `of ${target}` : `${done} ${done === 1 ? 'round' : 'rounds'} of ${target} done`;
+      const rounds = Math.floor(n / beads);
+      status.textContent = n > 0 && n % beads === 0 ? (target ? `${target} complete${rounds > 1 ? `, ${rounds} rounds` : ''}` : `${rounds} mala complete`) : '';
+    };
+    const save = () => { setTally(id, n); paint(); };
+
+    page.querySelectorAll<HTMLButtonElement>('[data-japa]').forEach((b) => b.addEventListener('click', async () => {
+      const art = b.closest<HTMLElement>('.mantra')!;
+      id = b.dataset.japa!; target = Number(art.dataset.count) || null; beads = target || 108;
+      n = tallies()[id] || 0;
+      $('japa-title').textContent = target ? `${target} times` : 'No count given in the manual';
+      const text = $('japa-text'); text.replaceChildren();
+      const src = art.querySelector(page.dataset.script === 'latin' ? '.latin' : '.deva') || art.querySelector('.latin');
+      if (src) text.append(...[...src.children].map((c) => c.cloneNode(true)));
+      draw(); render();
+      dlg.showModal();
+      try { lock = await (navigator as any).wakeLock?.request('screen'); } catch {}
+    }));
+    $('bead').addEventListener('click', () => {
+      n++; render(); save();
+      try { navigator.vibrate?.(n % beads === 0 ? [40, 60, 40] : 12); } catch {}
+    });
+    $('japa-undo').addEventListener('click', () => { if (n > 0) { n--; render(); save(); } });
+    $('japa-reset').addEventListener('click', () => { n = 0; render(); save(); });
+    $('japa-close').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('close', () => { try { lock?.release(); } catch {} lock = null; });
+
+    if (location.hash) document.getElementById(location.hash.slice(1))?.classList.add('found');
+  </script>
+</Book>

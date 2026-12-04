@@ -1,0 +1,14 @@
+{
+  "name": "Spiritual Practices",
+  "short_name": "Practices",
+  "description": "A manual of daily worship: mantras, stotras and the order of puja.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#efe5cc",
+  "theme_color": "#efe5cc",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

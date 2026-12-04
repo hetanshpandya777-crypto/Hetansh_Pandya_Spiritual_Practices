@@ -1,0 +1,69 @@
+---
+import Book from '../layouts/Book.astro';
+import { STEPS, texts, mantras, misc, href, textUrl } from '../lib/content';
+const lampRule = misc.find((m) => /dhoop|deepam/i.test(m.text))?.text;
+const extent = (t: (typeof texts)[number]) => (t.pending ? 'Text to be added' : t.count ? `${t.count} ${t.unit}` : '');
+---
+<Book title="Puja" section="puja">
+  <div class="page" id="puja">
+    <ol class="puja-steps" aria-label="Steps of the puja">
+      {STEPS.map((s, i) => <li><button type="button" data-go={i} aria-label={`Step ${i + 1}: ${s.label}`}>{i + 1}</button></li>)}
+    </ol>
+
+    {STEPS.map((s, i) => (
+      <section class="puja-step" data-step={i} hidden={i !== 0} aria-labelledby={`step-${i}`}>
+        {s.key === 'lamp' && (
+          <svg class="lamp" viewBox="0 0 88 104" aria-hidden="true">
+            <ellipse class="glow" cx="44" cy="42" rx="26" ry="34" />
+            <path class="flame" d="M44 14 C54 34 58 44 44 62 C30 44 34 34 44 14 Z" />
+            <path class="bowl" d="M12 68 H76 C72 86 60 94 44 94 C28 94 16 86 12 68 Z" />
+            <path class="bowl" d="M32 94 L28 102 H60 L56 94" />
+          </svg>
+        )}
+        <p class="count">Step {i + 1} of {STEPS.length}</p>
+        <h2 id={`step-${i}`} tabindex="-1">{s.label}</h2>
+        {s.key === 'lamp' && lampRule && <p class="rule-quote lede">{lampRule}</p>}
+        {s.key === 'mantras' && (
+          <ul class="toc"><li><a href={href('/mantras/')}><span class="name">Daily Mantras to Chant</span><span class="extent">{mantras.length} mantras</span></a></li></ul>
+        )}
+        {texts.some((t) => t.step === s.key) && (
+          <ul class="toc">
+            {texts.filter((t) => t.step === s.key).map((t) => (
+              <li class:list={[{ awaiting: t.pending }]}><a href={textUrl(t.slug)}><span class="name">{t.title}</span><span class="extent">{extent(t)}</span></a></li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ))}
+
+    <div class="puja-nav">
+      <button class="btn quiet" type="button" id="back">Back</button>
+      <button class="btn solid" type="button" id="forward">Next step</button>
+    </div>
+  </div>
+
+  <script>
+    const steps = [...document.querySelectorAll<HTMLElement>('.puja-step')];
+    const dots = [...document.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const back = document.getElementById('back') as HTMLButtonElement, fwd = document.getElementById('forward') as HTMLButtonElement;
+    const d = new Date(); const today = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    let at = 0;
+    try { const s = JSON.parse(localStorage.getItem('sp:puja') || 'null'); if (s && s.date === today) at = Math.min(steps.length - 1, s.step); } catch {}
+    const show = (i: number, focus = false) => {
+      at = Math.max(0, Math.min(steps.length - 1, i));
+      steps.forEach((s, j) => (s.hidden = j !== at));
+      dots.forEach((b, j) => { b.classList.toggle('done', j < at); if (j === at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      back.disabled = at === 0; back.style.visibility = at === 0 ? 'hidden' : 'visible';
+      fwd.textContent = at === steps.length - 1 ? 'Finish' : 'Next step';
+      try { localStorage.setItem('sp:puja', JSON.stringify({ date: today, step: at })); } catch {}
+      if (focus) { steps[at].querySelector<HTMLElement>('h2')!.focus(); scrollTo({ top: 0 }); }
+    };
+    dots.forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.go), true)));
+    back.addEventListener('click', () => show(at - 1, true));
+    fwd.addEventListener('click', () => {
+      if (at === steps.length - 1) { try { localStorage.removeItem('sp:puja'); } catch {} location.href = `${document.documentElement.dataset.base}/`; }
+      else show(at + 1, true);
+    });
+    show(at);
+  </script>
+</Book>
