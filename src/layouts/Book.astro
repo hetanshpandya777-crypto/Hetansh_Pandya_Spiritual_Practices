@@ -5,17 +5,21 @@ import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/400-italic.css';
 import '@fontsource/tiro-devanagari-sanskrit/400.css';
 import '@fontsource/noto-serif-gujarati/gujarati-300.css';
+import '@fontsource/noto-serif-gujarati/gujarati-500.css';
+import '../styles/patola.css';
 import '../styles/book.css';
 import { href } from '../lib/content';
 
 interface Props { title?: string; section?: 'contents' | 'today' | 'puja' | 'mantras' | 'search' | ''; description?: string; bare?: boolean }
 const { title, section = '', description = 'A manual of daily worship: mantras, stotras and the order of puja.', bare = false } = Astro.props;
 const fullTitle = title ? `${title} · Spiritual Practices` : 'Spiritual Practices';
+// Every label is set in Gujarati first, with the English beneath it.
+// The English carries the accessible name; the Gujarati is hidden from screen readers so nothing is read twice.
 const nav = [
-  { key: 'contents', label: 'Contents', url: href('/') },
-  { key: 'today', label: 'Today', url: href('/today/') },
-  { key: 'puja', label: 'Puja', url: href('/puja/') },
-  { key: 'mantras', label: 'Mantras', url: href('/mantras/') },
+  { key: 'contents', gu: 'અનુક્રમ', label: 'Contents', url: href('/') },
+  { key: 'today', gu: 'આજ', label: 'Today', url: href('/today/') },
+  { key: 'puja', gu: 'પૂજા', label: 'Puja', url: href('/puja/') },
+  { key: 'mantras', gu: 'મંત્ર', label: 'Mantras', url: href('/mantras/') },
 ];
 ---
 <!doctype html>
@@ -46,20 +50,35 @@ const nav = [
   <body class:list={[{ bare }]}>
     <a class="skip" href="#main">Skip to the text</a>
     <header class="running-head">
-      <a class="book-title" href={href('/')}>Spiritual Practices</a>
+      <a class="book-title" href={href('/')} aria-label="Spiritual Practices, contents">
+        <span class="gu" lang="gu" aria-hidden="true">આધ્યાત્મિક સાધના</span>
+        <span class="en" aria-hidden="true">Spiritual Practices</span>
+      </a>
       <nav class="head-nav" aria-label="Sections">
-        {nav.map((n) => <a href={n.url} aria-current={section === n.key ? 'page' : undefined}>{n.label}</a>)}
+        {nav.map((n) => (
+          <a href={n.url} aria-current={section === n.key ? 'page' : undefined}>
+            <span class="gu" lang="gu" aria-hidden="true">{n.gu}</span><span class="en">{n.label}</span>
+          </a>
+        ))}
       </nav>
       <div class="head-tools">
-        <a class="tool" href={href('/search/')} aria-current={section === 'search' ? 'page' : undefined}>Search</a>
-        <button class="tool" type="button" id="theme-toggle" aria-pressed="false">Pre-dawn</button>
+        <a class="tool" href={href('/search/')} aria-current={section === 'search' ? 'page' : undefined}>
+          <span class="gu" lang="gu" aria-hidden="true">શોધ</span><span class="en">Search</span>
+        </a>
+        <button class="tool" type="button" id="theme-toggle" aria-pressed="false">
+          <span class="gu" lang="gu" aria-hidden="true" id="theme-gu">પરોઢ</span><span class="en" id="theme-en">Pre-dawn</span>
+        </button>
       </div>
     </header>
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <nav class="foot-nav" aria-label="Sections">
-      {nav.map((n) => <a href={n.url} aria-current={section === n.key ? 'page' : undefined}>{n.label}</a>)}
+      {nav.map((n) => (
+        <a href={n.url} aria-current={section === n.key ? 'page' : undefined}>
+          <span class="gu" lang="gu" aria-hidden="true">{n.gu}</span><span class="en">{n.label}</span>
+        </a>
+      ))}
     </nav>
     <script>
       const root = document.documentElement;
@@ -67,7 +86,9 @@ const nav = [
       const meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement;
       const paint = () => {
         const dark = root.dataset.theme === 'predawn';
-        btn.textContent = dark ? 'Daylight' : 'Pre-dawn';
+        // The button names the theme it switches to: paroḍh is first light, divas is day.
+        document.getElementById('theme-gu')!.textContent = dark ? 'દિવસ' : 'પરોઢ';
+        document.getElementById('theme-en')!.textContent = dark ? 'Daylight' : 'Pre-dawn';
         btn.setAttribute('aria-pressed', String(dark));
         btn.setAttribute('aria-label', dark ? 'Switch to the daylight theme' : 'Switch to the pre-dawn theme');
         meta.content = dark ? '#17100c' : '#f4ead2';

@@ -8,20 +8,21 @@ const tithi = mantras.filter((m) => m.tithi);
 <Book title="Today" section="today">
   <div class="page">
     <header class="today-date">
-      <p class="weekday" id="weekday">Today</p>
-      <p class="date" id="date"></p>
+      <h1 class="vh">Today</h1>
+      <p class="weekday" id="weekday" lang="gu" aria-hidden="true">આજ</p>
+      <p class="date"><span id="date-gu" lang="gu" aria-hidden="true"></span><span class="en" id="date"></span></p>
       <Ornament />
     </header>
 
     <section aria-labelledby="obs-h">
-      <h2 class="section" id="obs-h">For this weekday</h2>
+      <h2 class="section" id="obs-h"><span class="gu" lang="gu" aria-hidden="true">આજનો વાર</span><span class="en">For this weekday</span></h2>
       <div id="observances">
         <p class="lede" id="obs-locked">Weekday observances are part of the locked Consultation. <a href={href('/consultation/')}>Open it on this device</a> and they will show here each day.</p>
       </div>
     </section>
 
     <section aria-labelledby="daily-h">
-      <h2 class="section" id="daily-h">Every day</h2>
+      <h2 class="section" id="daily-h"><span class="gu" lang="gu" aria-hidden="true">દરરોજ</span><span class="en">Every day</span></h2>
       <ul class="ref-list">
         {daily.map((m) => (
           <li><a href={`${href('/mantras/')}#${m.id}`}>{m.note}<span class="tally" data-tally={m.id} data-count={m.count ?? ''}></span></a></li>
@@ -31,7 +32,7 @@ const tithi = mantras.filter((m) => m.tithi);
     </section>
 
     <section aria-labelledby="tithi-h">
-      <h2 class="section" id="tithi-h">By tithi</h2>
+      <h2 class="section" id="tithi-h"><span class="gu" lang="gu" aria-hidden="true">તિથિ પ્રમાણે</span><span class="en">By tithi</span></h2>
       <p class="lede small" style="margin-bottom:1rem">This page does not work out the tithi or nakshatra. Check your panchang, then use this list.</p>
       <ul class="ref-list">
         {tithi.map((m) => <li><a href={`${href('/mantras/')}#${m.id}`}>{m.note}</a></li>)}
@@ -43,8 +44,18 @@ const tithi = mantras.filter((m) => m.tithi);
     import { openRemembered } from '../scripts/lock';
     import { tallies, describe } from '../scripts/japa';
     const now = new Date();
-    document.getElementById('weekday')!.textContent = now.toLocaleDateString('en-IN', { weekday: 'long' });
-    document.getElementById('date')!.textContent = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    // The weekday and date are written by the browser's own Gujarati calendar data, numerals included.
+    const hasGu = Intl.DateTimeFormat.supportedLocalesOf('gu-IN').length > 0;
+    const gu = (o: Intl.DateTimeFormatOptions) => now.toLocaleDateString('gu-IN-u-nu-gujr', o);
+    const weekday = document.getElementById('weekday')!;
+    if (hasGu) {
+      weekday.textContent = gu({ weekday: 'long' });
+      document.getElementById('date-gu')!.textContent = gu({ day: 'numeric', month: 'long', year: 'numeric' });
+    } else {
+      weekday.textContent = now.toLocaleDateString('en-IN', { weekday: 'long' });
+      weekday.removeAttribute('lang');
+    }
+    document.getElementById('date')!.textContent = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const t = tallies();
     document.querySelectorAll<HTMLElement>('[data-tally]').forEach((el) => {
       el.textContent = describe(t[el.dataset.tally!] || 0, Number(el.dataset.count) || null);

@@ -1,10 +1,22 @@
 /* Spiritual Practices: one stylesheet for the whole book.
-   Two inks on paper, the way a devotional press printed: black for the words,
-   vermilion for dandas, verse numbers and rubrics. */
+
+   The dress is Gujarati, and every motif has one job:
+     chopda     the red cloth cover, with a toran over it and shubh / labh at the jambs
+     bandhani   tied dots: the 108-dot roundel, the japa mala, every small marker
+     gharchola  the zari-ruled grid that holds the six steps of puja
+     patola     the woven border wherever cloth meets paper (scripts/make-patola.mjs)
+     gokhlu     the lamp niche that opens each text
+     pothi      the manuscript leaf used when reading one verse at a time
+     vav        the descending steps that track the puja
+     jali       the screen in front of the locked consultation
+
+   Latin is Montserrat. Gujarati is Noto Serif Gujarati. Devanagari is Tiro Devanagari Sanskrit.
+   On paper there are two inks: black for the words, vermilion for dandas and verse numbers. */
 
 :root {
   --paper: #f4ead2;
   --paper-deep: #eaddbb;
+  --folio: #efe1bd;
   --ink: #2a1a14;
   --ink-soft: #5c4638;
   --sindoor: #b3261a;
@@ -13,17 +25,25 @@
   --gold: #c98a12;
   --leaf: #2f5d3a;
   --rule: #c2a976;
-  --fill: #8f1a1d;
+  --fill: #8a181c;
   --on-fill: #f8efd9;
+  --band: #b3261a;
 
-  /* Montserrat throughout; it has no Devanagari, so those lines fall to Tiro Devanagari Sanskrit. */
+  /* The cloth keeps its colours in both themes. */
+  --cloth: #8a181c;
+  --cloth-ivory: #f8efd9;
+  --cloth-soft: #f1d9a6;
+  --zari: #e9b548;
+  --weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h3v3H0zM3 3h3v3H3z' fill='%23000' fill-opacity='.07'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+
   --text: 'Montserrat', 'Tiro Devanagari Sanskrit', system-ui, sans-serif;
-  --display: 'Montserrat', 'Tiro Devanagari Sanskrit', system-ui, sans-serif;
   --deva: 'Tiro Devanagari Sanskrit', 'Noto Serif Devanagari', serif;
+  --guj: 'Noto Serif Gujarati', 'Noto Sans Gujarati', 'Shruti', 'Montserrat', serif;
 
   --reader-scale: 1;
   --measure: 38rem;
-  --head-h: 3.5rem;
+  --head-h: 4rem;
   --foot-h: 0rem;
   color-scheme: light;
 }
@@ -31,6 +51,7 @@
 :root[data-theme='predawn'] {
   --paper: #17100c;
   --paper-deep: #221811;
+  --folio: #231912;
   --ink: #e4d4b0;
   --ink-soft: #b3a07e;
   --sindoor: #e8704c;
@@ -41,6 +62,8 @@
   --rule: #5b4a30;
   --fill: #7c2414;
   --on-fill: #f1e2bf;
+  --band: #a8321c;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .75 0 0 0 0 .5 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
@@ -49,13 +72,13 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--head-h) + 1.5rem); }
 
 body {
-  font-variant-numeric: lining-nums;
   margin: 0;
-  background: var(--paper);
+  background: var(--paper) var(--grain);
   color: var(--ink);
   font-family: var(--text);
   font-size: 1.0625rem;
   line-height: 1.7;
+  font-variant-numeric: lining-nums;
   min-height: 100dvh;
   padding-bottom: calc(var(--foot-h) + env(safe-area-inset-bottom));
   text-rendering: optimizeLegibility;
@@ -71,45 +94,62 @@ button { font: inherit; color: inherit; }
 main:focus { outline: none; }
 [hidden] { display: none !important; }
 
+[lang='sa'] { font-family: var(--deva); }
+[lang='gu'], .guj { font-family: var(--guj); }
+.guj { font-weight: 300; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 .skip { position: absolute; left: -999rem; top: 0; background: var(--ink); color: var(--paper); padding: 0.75rem 1rem; z-index: 50; }
 .skip:focus { left: 0.5rem; top: 0.5rem; }
 
-/* ---------- Running head and navigation ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.25s ease both vt-out; }
+::view-transition-new(root) { animation: 0.45s ease both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+@keyframes settle { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes tie { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: scale(1); } }
+@keyframes flicker { 0%, 100% { transform: scale(1, 1); } 40% { transform: scale(0.96, 1.05) rotate(-1deg); } 70% { transform: scale(1.03, 0.97) rotate(1deg); } }
+@keyframes drip { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+
+/* ---------- Running head and navigation ----------
+   Every label is set twice: Gujarati first, English beneath it.
+   A patola selvedge runs under the head and over the foot, like the two borders of a sari. */
 
 .running-head {
   position: sticky; top: 0; z-index: 20;
   height: var(--head-h);
   display: flex; align-items: center; gap: 1.5rem;
-  padding: 0 clamp(1rem, 4vw, 2.5rem);
-  background: var(--paper);
-  border-bottom: 1px solid var(--rule);
+  padding: 0 clamp(1rem, 4vw, 2.5rem) var(--selvedge-h);
+  background: var(--selvedge) repeat-x left bottom / var(--selvedge-w) var(--selvedge-h), var(--paper);
   transition: background-color 0.6s ease;
 }
-.book-title {
-  font-family: var(--display); font-style: italic; font-weight: 500;
-  font-size: 1.35rem; color: var(--maroon); text-decoration: none; white-space: nowrap;
-}
-.head-nav { display: none; gap: 1.75rem; margin-left: auto; }
-.head-nav a, .foot-nav a, .tool {
-  font-family: var(--display); font-weight: 500; font-size: 1.125rem;
+.book-title, .head-nav a, .foot-nav a, .tool {
+  display: inline-flex; flex-direction: column; justify-content: center; gap: 0.1rem;
+  min-height: 44px; line-height: 1.15; white-space: nowrap;
   color: var(--ink); text-decoration: none; background: none; border: 0; cursor: pointer;
-  min-height: 44px; display: inline-flex; align-items: center; padding: 0 0.25rem;
 }
-.head-nav a[aria-current], .foot-nav a[aria-current], .tool[aria-current] { color: var(--sindoor); }
+.head-nav a, .foot-nav a, .tool { align-items: center; padding: 0 0.35rem; }
+.book-title .gu, .head-nav .gu, .foot-nav .gu, .tool .gu { font-weight: 500; font-size: 1.02rem; }
+.book-title .en, .head-nav .en, .foot-nav .en, .tool .en { font-size: 0.7rem; font-weight: 500; letter-spacing: 0.04em; color: var(--ink-soft); }
+.book-title .gu { color: var(--maroon); font-size: 1.1rem; }
+.head-nav { display: none; gap: 1.5rem; margin-left: auto; }
+.head-tools { display: flex; gap: 0.9rem; margin-left: auto; }
+.head-nav a:hover *, .foot-nav a:hover *, .tool:hover *,
+.head-nav a[aria-current] *, .foot-nav a[aria-current] *, .tool[aria-current] * { color: var(--sindoor); }
 .head-nav a[aria-current] { box-shadow: inset 0 -2px 0 var(--sindoor); }
-.head-tools { display: flex; gap: 1rem; margin-left: auto; }
-.tool:hover, .head-nav a:hover, .foot-nav a:hover { color: var(--sindoor); }
 
 .foot-nav {
   position: fixed; inset: auto 0 0 0; z-index: 20;
   display: grid; grid-template-columns: repeat(4, 1fr);
-  background: var(--paper); border-top: 1px solid var(--rule);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding: var(--selvedge-h) 0 env(safe-area-inset-bottom);
+  background: var(--selvedge) repeat-x left top / var(--selvedge-w) var(--selvedge-h), var(--paper);
   transition: background-color 0.6s ease;
 }
-.foot-nav a { justify-content: center; height: 3.25rem; }
+.foot-nav a { height: calc(3.75rem - var(--selvedge-h)); }
 .foot-nav a[aria-current] { box-shadow: inset 0 2px 0 var(--sindoor); }
-@media (max-width: 47.99rem) { :root { --foot-h: 3.25rem; } }
+@media (max-width: 47.99rem) { :root { --foot-h: 3.75rem; } }
 @media (min-width: 48rem) {
   .head-nav { display: flex; }
   .head-tools { margin-left: 0; }
@@ -119,114 +159,214 @@ main:focus { outline: none; }
 /* ---------- Page furniture ---------- */
 
 main { padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 5vw, 2.5rem) 5rem; }
+body.bare main { padding: 0; }
 .page { max-width: var(--measure); margin: 0 auto; }
 .page.wide { max-width: 46rem; }
+.lede { color: var(--ink-soft); }
+.small { font-size: 0.85rem; color: var(--ink-soft); }
 
-.ornament { display: block; width: 10rem; height: 1rem; margin: 0 auto; }
+/* The printer's flower: a patola step-diamond. */
+.ornament { display: block; width: 11rem; height: 1.1rem; margin: 0 auto; }
 .ornament.wide { width: min(15rem, 70%); }
 .o-line { stroke: var(--gold); stroke-width: 1; }
 .o-dot { fill: var(--gold); }
-.o-frame { fill: none; stroke: var(--gold); stroke-width: 1; }
 .o-seed { fill: var(--sindoor); }
-
-/* The double-ruled frame of a title page. */
-.frame {
-  position: relative;
-  border: 1px solid var(--gold);
-  outline: 3px double var(--gold);
-  outline-offset: 5px;
-  margin: 8px;
-  padding: clamp(2rem, 7vw, 4rem) clamp(1.25rem, 6vw, 3.5rem);
-  text-align: center;
-}
-
-.title-page h1 {
-  font-family: var(--display); font-weight: 500;
-  font-size: clamp(2.75rem, 11vw, 5rem); line-height: 0.95; letter-spacing: -0.01em;
-  color: var(--maroon); margin: 1.5rem 0 1rem;
-}
-.title-page .sub { font-family: var(--display); font-style: italic; font-size: 1.35rem; color: var(--ink-soft); margin-bottom: 1.75rem; }
-.title-page .imprint { margin-top: 1.75rem; font-size: 0.95rem; color: var(--ink-soft); }
-
-.chapter-head { text-align: center; margin-bottom: 3rem; }
-.chapter-head .step { font-family: var(--display); font-style: italic; font-size: 1.125rem; color: var(--sindoor); }
-.chapter-head h1 {
-  font-family: var(--display); font-weight: 500; color: var(--maroon);
-  font-size: clamp(2.1rem, 7.5vw, 3.25rem); line-height: 1.05; margin: 0.5rem 0 1rem; text-wrap: balance;
-}
-.chapter-head .extent { color: var(--ink-soft); font-size: 1rem; margin-top: 1rem; }
-
-h2.section {
-  font-family: var(--display); font-weight: 500; font-size: 1.75rem; line-height: 1.2;
-  color: var(--maroon); margin: 3rem 0 1rem;
-}
-.lede { color: var(--ink-soft); }
-.small { font-size: 0.95rem; color: var(--ink-soft); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
-  padding: 0.4rem 1.25rem; border: 1px solid var(--maroon); background: transparent;
-  color: var(--maroon); font-family: var(--display); font-weight: 500; font-size: 1.125rem;
-  text-decoration: none; cursor: pointer; border-radius: 0;
+  padding: 0.4rem 1.4rem; border: 1px solid var(--maroon); border-radius: 0; background: transparent;
+  color: var(--maroon); font-weight: 500; font-size: 0.9rem; letter-spacing: 0.02em;
+  text-decoration: none; cursor: pointer;
 }
 .btn:hover { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
 .btn.solid { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
 .btn.solid:hover { background: var(--sindoor); border-color: var(--sindoor); color: var(--paper); }
 .btn.quiet { border-color: var(--rule); color: var(--ink); }
-.btn.quiet:hover { background: var(--paper-deep); color: var(--ink); }
+.btn.quiet:hover { background: var(--paper-deep); border-color: var(--rule); color: var(--ink); }
 .btn[aria-pressed='true'] { background: var(--paper-deep); border-color: var(--maroon); }
+
+/* Headings that speak twice. */
+h2.section { margin: 3rem 0 1rem; display: grid; gap: 0.1rem; }
+h2.section .gu { font-weight: 300; font-size: 1.7rem; line-height: 1.35; color: var(--maroon); }
+h2.section .en { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.05em; color: var(--ink-soft); }
+
+/* ---------- Toran: the garland over a doorway ---------- */
+
+.toran { display: block; width: 100%; height: 34px; overflow: hidden; }
+.t-string { stroke: var(--cloth-soft); stroke-width: 1.2; }
+.t-flower { fill: #e9a92a; }
+.t-eye, .t-bud { fill: var(--cloth-ivory); }
+.t-leaf { fill: #3f7a4c; }
+.t-vein { stroke: var(--cloth); stroke-width: 0.8; opacity: 0.7; }
+
+/* ---------- The cover: a chopda in red cloth ---------- */
+
+.cloth {
+  position: relative; color: var(--cloth-ivory); text-align: center;
+  background-color: var(--cloth);
+  background-image: radial-gradient(ellipse 90% 70% at 50% 42%, rgba(0, 0, 0, 0) 55%, rgba(40, 4, 6, 0.45) 100%), var(--weave);
+}
+.cloth :focus-visible { outline-color: var(--cloth-ivory); }
+
+.hero {
+  position: relative; min-height: calc(100svh - var(--head-h) - var(--foot-h));
+  display: grid; grid-template-rows: auto 1fr auto auto; justify-items: center; align-items: center;
+  padding: 0 1rem clamp(0.75rem, 2.5vh, 2rem); overflow: hidden;
+  background-image: radial-gradient(ellipse at 50% 46%, rgba(190, 48, 40, 0.55) 0%, rgba(138, 24, 28, 0) 55%);
+}
+.hero .toran { width: calc(100% + 2rem); margin: 0 -1rem; }
+
+/* Shubh and labh, written where they are written on a door: one at each jamb. */
+.jamb {
+  position: absolute; top: 3rem; display: grid; justify-items: center; gap: 0.45rem;
+  font-weight: 300; font-size: clamp(1.15rem, 3.6vw, 1.7rem); line-height: 1.3; color: var(--zari);
+  animation: rise 1s 0.9s ease both;
+}
+.jamb.l { left: clamp(0.9rem, 4vw, 3rem); }
+.jamb.r { right: clamp(0.9rem, 4vw, 3rem); }
+.jamb::before, .jamb::after { content: ''; width: 5px; height: 5px; border: 1px solid var(--zari); border-radius: 50%; }
+@media (max-width: 22rem) { .jamb { top: 2.6rem; font-size: 1rem; gap: 0.25rem; } .jamb::after { display: none; } }
+
+/* The roundel. Its rings count 108, 54 and 27: a mala tied as bandhani. */
+.medallion { position: relative; width: max(min(92vw, 66svh, 40rem), min(92vw, 19.5rem)); aspect-ratio: 1; margin: clamp(0.25rem, 1.5vh, 1.5rem) 0; }
+.medallion svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.medallion circle { transform-box: fill-box; transform-origin: center; animation: tie 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; animation-delay: var(--d); }
+.knot { fill: none; stroke: var(--cloth-ivory); stroke-width: 1.15; }
+.knot.gold { stroke: var(--zari); }
+.knot.meru { fill: var(--zari); stroke: var(--zari); }
+.seed { fill: var(--zari); }
+
+.hero-text { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; padding: 0 15%; animation: rise 1s 0.4s ease both; }
+.hero h1 { display: grid; justify-items: center; }
+.gu-title { font-weight: 300; font-size: clamp(1.9rem, min(8.6vw, 6.2svh), 3.9rem); line-height: 1.28; color: var(--cloth-ivory); }
+.en-title { font-weight: 300; font-size: clamp(0.85rem, min(3vw, 2.2svh), 1.2rem); letter-spacing: 0.03em; color: var(--cloth-soft); margin-top: 0.5em; }
+.hero .btn { margin-top: clamp(0.9rem, 2.4svh, 1.6rem); padding: 0.4rem 1.1rem; white-space: nowrap; background: var(--cloth-ivory); border-color: var(--cloth-ivory); color: var(--maroon); }
+:root[data-theme='predawn'] .hero .btn { color: #7a1418; }
+.hero .btn:hover { background: var(--zari); border-color: var(--zari); color: #3a0c0e; }
+.hero .sub { display: grid; gap: 0.15rem; animation: rise 1s 0.8s ease both; }
+.hero .sub [lang='gu'] { font-weight: 300; font-size: clamp(1.05rem, 3.4vw, 1.3rem); line-height: 1.4; }
+.hero .sub .en { font-style: italic; font-size: 0.85rem; color: var(--cloth-soft); }
+.cue {
+  margin-top: 0.75rem; color: var(--cloth-soft); text-decoration: none; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.04em;
+  min-height: 44px; display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.4rem;
+  animation: rise 1s 1.1s ease both;
+}
+.cue:hover { color: var(--cloth-ivory); }
+.cue::after { content: ''; width: 1px; height: 1.25rem; background: var(--zari); transform-origin: top; animation: drip 2.4s 2.5s ease-in-out infinite; }
+
+/* Gharchola: zari lines rule the cloth into squares, and each square holds one tied motif.
+   Here the motif is the step itself, counted in dots. */
+.gharchola { max-width: 70rem; margin: 0 auto; padding: clamp(2.5rem, 7vw, 5rem) clamp(1rem, 4vw, 2.5rem) clamp(3rem, 8vw, 5.5rem); }
+.gharchola h2 { display: grid; gap: 0.2rem; margin-bottom: clamp(1.75rem, 4vw, 2.75rem); }
+.gharchola h2 .gu { font-weight: 300; font-size: clamp(1.9rem, 6vw, 2.75rem); line-height: 1.35; }
+.gharchola h2 .en { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.05em; color: var(--cloth-soft); }
+.gharchola ol { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; padding: 5px; border: 1px solid var(--zari); }
+.gharchola li { position: relative; aspect-ratio: 1; border: 1px solid var(--zari); }
+.gharchola a {
+  position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center;
+  padding: clamp(0.6rem, 2.4vw, 1rem); color: var(--cloth-ivory); text-decoration: none; transition: background-color 0.4s ease;
+}
+.gharchola a:hover, .gharchola a:focus-visible { background: rgba(248, 239, 217, 0.08); color: var(--cloth-ivory); }
+.gharchola .guj { justify-self: start; font-size: clamp(1.3rem, 2.4vw, 1.9rem); line-height: 1; color: var(--zari); }
+.gharchola .knots { width: 44%; aspect-ratio: 1; overflow: visible; }
+.gharchola .knot { stroke-width: 1.6; transform-box: fill-box; transform-origin: center; }
+.gharchola a:hover .knot, .gharchola a:focus-visible .knot { animation: tie 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.gharchola .label { display: grid; align-items: center; min-height: 2.8em; font-size: clamp(0.72rem, 2.9vw, 0.82rem); line-height: 1.4; text-wrap: balance; }
+@media (min-width: 48rem) and (max-width: 67.99rem) { .gharchola .label { font-size: 0.95rem; } }
+@media (min-width: 48rem) { .gharchola ol { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 68rem) { .gharchola ol { grid-template-columns: repeat(6, 1fr); } }
+
+/* Patola: the woven border where cloth meets paper. */
+.patola-band { height: var(--patola-h); background: var(--patola) repeat-x center top / var(--patola-w) var(--patola-h); }
+@media (min-width: 48rem) { .patola-band { height: calc(var(--patola-h) * 1.5); background-size: calc(var(--patola-w) * 1.5) calc(var(--patola-h) * 1.5); } }
+
+.endpaper { background: var(--cloth) var(--weave); color: var(--cloth-soft); text-align: center; font-size: 0.85rem; padding-bottom: 3rem; }
+.endpaper .ornament { margin-top: 3rem; }
+.endpaper p { margin: 1.25rem auto 0; max-width: 30rem; padding: 0 1rem; }
+.endpaper .o-line { stroke: var(--zari); } .endpaper .o-dot { fill: var(--zari); } .endpaper .o-seed { fill: var(--cloth-ivory); }
 
 /* ---------- Contents ---------- */
 
-.contents { margin-top: 4rem; }
-.contents-step { margin-top: 2.5rem; }
-.contents-step h2 {
-  display: flex; align-items: baseline; gap: 0.75rem;
-  font-family: var(--display); font-weight: 500; font-size: 1.5rem; line-height: 1.25; color: var(--maroon);
-  padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule);
-}
-.contents-step h2 .num { color: var(--sindoor); font-style: italic; font-weight: 500; min-width: 1.5rem; }
-.toc li { border-bottom: 1px dotted var(--rule); }
-.toc a {
-  display: flex; align-items: baseline; gap: 0.5rem; min-height: 3rem; padding: 0.6rem 0;
-  color: var(--ink); text-decoration: none;
-}
-.toc a:hover .name { color: var(--sindoor); }
-.toc .name { flex: 1; }
-.toc .extent { color: var(--ink-soft); font-size: 0.95rem; white-space: nowrap; font-style: italic; }
-.toc .awaiting .name { color: var(--ink-soft); }
-.plain-step { padding: 0.6rem 0; color: var(--ink-soft); }
+.home-body { padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 5vw, 2.5rem) clamp(4rem, 9vw, 7rem); }
+.contents-head { text-align: center; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+.contents-head h2 { display: grid; gap: 0.2rem; margin-top: 1.5rem; }
+.contents-head .gu { font-weight: 300; font-size: clamp(2rem, 6.5vw, 3rem); line-height: 1.35; color: var(--maroon); }
+.contents-head .en { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.05em; color: var(--ink-soft); }
+.contents-step { padding: 2rem 0; border-top: 1px solid var(--rule); display: grid; gap: 1rem; }
+.contents-step:last-of-type { border-bottom: 1px solid var(--rule); }
+.step-mark { display: flex; align-items: baseline; gap: 1rem; }
+.step-mark .guj { font-size: 3.25rem; line-height: 0.9; color: var(--sindoor); min-width: 2.5rem; }
+.step-mark h3 { font-weight: 400; font-size: 1.15rem; line-height: 1.35; color: var(--maroon); }
+.plain-step { color: var(--ink-soft); }
 
-.colophon { margin-top: 5rem; text-align: center; color: var(--ink-soft); font-size: 0.95rem; }
-.colophon p { margin-top: 1.25rem; }
+.toc li { border-bottom: 1px dotted var(--rule); }
+.toc a { position: relative; display: flex; align-items: baseline; gap: 0.5rem; min-height: 3rem; padding: 0.6rem 0; color: var(--ink); text-decoration: none; transition: padding-left 0.3s ease; }
+.toc .name { flex: 1; }
+.toc .extent { color: var(--ink-soft); font-size: 0.85rem; white-space: nowrap; }
+.toc .awaiting .name { color: var(--ink-soft); }
+.toc a:hover .name { color: var(--sindoor); }
+.contents-step .toc li:last-child { border-bottom: 0; }
+/* Boond: a tied dot with its dark centre. It marks whatever is under the hand. */
+.toc a::before, .reading .verse.here::before {
+  content: ''; position: absolute; width: 8px; height: 8px; border: 1.2px solid var(--sindoor); border-radius: 50%;
+  background: radial-gradient(circle, var(--sindoor) 0 1.3px, transparent 1.5px);
+}
+.toc a::before { left: 0; top: 50%; margin-top: -4px; opacity: 0; transform: scale(0.3); transition: opacity 0.3s ease, transform 0.3s ease; }
+.toc a:hover, .toc a:focus-visible { padding-left: 1.25rem; }
+.toc a:hover::before, .toc a:focus-visible::before { opacity: 1; transform: none; }
+@media (min-width: 48rem) {
+  .contents-step { grid-template-columns: 17rem 1fr; gap: 2.5rem; padding: 2.5rem 0; align-items: start; }
+  .step-mark { flex-direction: column; gap: 0.75rem; position: sticky; top: calc(var(--head-h) + 1.5rem); }
+  .step-mark .guj { font-size: 4.5rem; }
+  .contents-step .toc a { padding-top: 0.35rem; }
+}
+
+/* ---------- Chapter openers: the gokhlu, a wall niche with its lamp ---------- */
+
+.chapter-head { text-align: center; margin-bottom: 3rem; }
+.chapter-head .step { font-style: italic; font-size: 0.95rem; color: var(--sindoor); }
+.chapter-head h1 { font-weight: 300; letter-spacing: -0.015em; font-size: clamp(1.9rem, 7vw, 3rem); line-height: 1.15; color: var(--maroon); margin: 0.5rem 0 1rem; text-wrap: balance; }
+.chapter-head .extent { color: var(--ink-soft); font-size: 1rem; margin-top: 1rem; }
+
+.chapter-head.niche { position: relative; max-width: 27rem; margin: 0 auto 3.5rem; padding: 0 0 2.5rem; }
+.chapter-head.niche::after { content: ''; position: absolute; inset: 7rem 0 0 0; pointer-events: none; border: 1px solid var(--gold); border-top: 0; }
+.chapter-head.niche::before { content: ''; position: absolute; inset: 7rem 2.25% 6px 2.25%; pointer-events: none; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); border-top: 0; }
+.chapter-head.niche > :not(.arch):not(.ornament) { margin-left: 1.75rem; margin-right: 1.75rem; }
+.chapter-head.niche .step { margin-top: 1rem; }
+.chapter-head.niche h1 { font-size: clamp(1.7rem, 6vw, 2.5rem); }
+.arch { position: relative; height: 7rem; margin-bottom: 0.5rem; }
+.arch-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.arch-line path { fill: none; stroke: var(--gold); stroke-width: 1; }
+.arch-line path.inner { opacity: 0.55; }
+.arch-flame { position: absolute; left: 50%; bottom: 0; width: 2.25rem; height: 3.15rem; margin-left: -1.125rem; }
+.flame { fill: var(--sindoor); transform-box: fill-box; transform-origin: 50% 90%; animation: flicker 4s ease-in-out infinite; }
+.glow { fill: var(--gold); opacity: 0.18; }
+.bowl { fill: none; stroke: var(--gold); stroke-width: 1.4; }
 
 /* ---------- The text itself ---------- */
 
-.reading { font-size: calc(1.2rem * var(--reader-scale)); line-height: 1.75; }
+.reading { font-size: calc(1.1rem * var(--reader-scale)); line-height: 1.8; }
 .reading [lang='sa'] { font-size: 1.12em; line-height: 1.9; }
 .unit { scroll-margin-top: calc(var(--head-h) + 2rem); }
-.verse { margin: 0 0 1.5em; padding-left: 0; position: relative; }
+.verse { margin: 0 0 1.5em; position: relative; }
 .verse .line { display: block; padding-left: 1.25em; text-indent: -1.25em; overflow-wrap: anywhere; }
-.rb { color: var(--sindoor); }
-.vn { color: var(--sindoor); white-space: nowrap; }
-.speaker {
-  font-family: var(--display); font-style: italic; font-weight: 500; font-size: 1.2em;
-  color: var(--sindoor); margin: 2.25em 0 0.75em;
-}
+.rb, .vn { color: var(--sindoor); }
+.vn { white-space: nowrap; }
+.speaker { font-style: italic; font-weight: 400; font-size: 1em; color: var(--sindoor); margin: 2.25em 0 0.75em; }
 .text-note { color: var(--ink-soft); font-style: italic; font-size: 0.92em; margin: 0 0 1.5em; }
 .text-rule { margin: 2.5em 0; }
 .unit:target .line, .unit.found .line { background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.reading .verse.here::before { left: -0.95rem; top: 0.68em; }
+@media (min-width: 48rem) { .reading .verse.here::before { left: -1.5rem; } }
 
 .awaiting-text { text-align: center; color: var(--ink-soft); margin: 3rem 0; }
-.awaiting-text strong { display: block; font-family: var(--display); font-size: 1.5rem; font-weight: 500; color: var(--ink); margin-bottom: 0.5rem; }
+.awaiting-text strong { display: block; font-weight: 400; font-size: 1.3rem; color: var(--ink); margin-bottom: 0.5rem; }
+.resume { text-align: center; margin: -1rem 0 3rem; }
 
 /* Verse rail: one tick per shloka down the right edge on wide screens. */
 .rail { display: none; }
 @media (min-width: 64rem) {
-  .rail {
-    display: flex; flex-direction: column; position: fixed; right: 1.25rem;
-    top: calc(var(--head-h) + 1.5rem); bottom: 5.5rem; width: 2.25rem; z-index: 5;
-  }
+  .rail { display: flex; flex-direction: column; position: fixed; right: 1.25rem; top: calc(var(--head-h) + 1.5rem); bottom: 5.5rem; width: 2.25rem; z-index: 5; }
   .rail a { flex: 1; min-height: 2px; display: flex; align-items: center; justify-content: flex-end; text-decoration: none; position: relative; }
   .rail a::after { content: ''; width: 0.5rem; height: 1px; background: var(--rule); }
   .rail a.ten::after { width: 0.9rem; background: var(--ink-soft); }
@@ -237,20 +377,12 @@ h2.section {
   .rail a:hover::after { width: 1.5rem; background: var(--maroon); }
 }
 
-/* Reader bar */
-.reader-bar {
-  position: fixed; left: 0; right: 0; bottom: calc(var(--foot-h) + env(safe-area-inset-bottom)); z-index: 15;
-  background: var(--paper); border-top: 1px solid var(--rule);
-  transition: background-color 0.6s ease;
-}
+.reader-bar { position: fixed; left: 0; right: 0; bottom: calc(var(--foot-h) + env(safe-area-inset-bottom)); z-index: 15; background: var(--paper); border-top: 1px solid var(--rule); transition: background-color 0.6s ease; }
 .reader-progress { height: 2px; background: var(--rule); }
 .reader-progress i { display: block; height: 100%; width: 0; background: var(--sindoor); transition: width 0.3s ease; }
 .reader-controls { display: flex; align-items: center; gap: 0.25rem; padding: 0 clamp(0.5rem, 3vw, 2rem); max-width: 60rem; margin: 0 auto; }
-.reader-controls .where { flex: 1; font-size: 0.95rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 0.5rem; }
-.reader-controls button {
-  min-width: 44px; min-height: 44px; background: none; border: 0; cursor: pointer;
-  font-family: var(--display); font-weight: 500; font-size: 1.05rem; padding: 0 0.6rem; color: var(--ink);
-}
+.reader-controls .where { flex: 1; font-size: 0.85rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 0.5rem; }
+.reader-controls button { min-width: 44px; min-height: 44px; background: none; border: 0; cursor: pointer; font-weight: 500; font-size: 0.85rem; padding: 0 0.6rem; color: var(--ink); }
 .reader-controls button:hover { color: var(--sindoor); }
 .reader-controls button[aria-pressed='true'] { color: var(--sindoor); box-shadow: inset 0 -2px 0 var(--sindoor); }
 .reader-controls button:disabled { opacity: 0.35; cursor: default; }
@@ -260,127 +392,163 @@ h2.section {
   .reader-controls .where { flex: 0 0 100%; order: -1; text-align: center; padding: 0.4rem 0 0; }
   .has-reader main { padding-bottom: 10rem; }
 }
-.resume { text-align: center; margin: -1rem 0 3rem; }
 
-/* One shloka at a time */
-.focus-mode .chapter-head, .focus-mode .rail, .focus-mode .resume { display: none; }
-.focus-mode .reading { min-height: calc(100dvh - var(--head-h) - var(--foot-h) - 12rem); display: grid; align-content: center; }
+/* One verse at a time: a pothi leaf.
+   Gujarati manuscripts are wide leaves with red-filled ruled margins and red discs
+   marking where the binding cord once passed. The verse sits on one. */
+.focus-mode .chapter-head, .focus-mode .rail, .focus-mode .resume, .focus-mode .verse.here::before { display: none; }
+.focus-mode.has-reader main { display: grid; align-content: center; min-height: calc(100dvh - var(--head-h) - var(--foot-h)); }
+.focus-mode .page.text { max-width: 52rem; width: 100%; }
+.focus-mode .reading {
+  --m: clamp(0.85rem, 3.2vw, 1.75rem);
+  position: relative; display: grid; align-content: center;
+  min-height: min(21rem, 58svh);
+  padding: clamp(2rem, 6vw, 3.25rem) calc(var(--m) + clamp(1.5rem, 5vw, 3rem));
+  font-size: calc(clamp(1.1rem, 0.9rem + 1vw, 1.3rem) * var(--reader-scale));
+  background-color: var(--folio);
+  background-image:
+    radial-gradient(circle at var(--m) 50%, var(--folio) 0 2px, var(--band) 2.5px 8px, var(--ink) 8.5px 9.5px, transparent 10px),
+    radial-gradient(circle at calc(100% - var(--m)) 50%, var(--folio) 0 2px, var(--band) 2.5px 8px, var(--ink) 8.5px 9.5px, transparent 10px),
+    linear-gradient(to right, transparent calc(var(--m) - 5px), var(--ink) calc(var(--m) - 5px) calc(var(--m) - 4px), var(--band) calc(var(--m) - 4px) calc(var(--m) + 4px), var(--ink) calc(var(--m) + 4px) calc(var(--m) + 5px), transparent calc(var(--m) + 5px)),
+    linear-gradient(to left, transparent calc(var(--m) - 5px), var(--ink) calc(var(--m) - 5px) calc(var(--m) - 4px), var(--band) calc(var(--m) - 4px) calc(var(--m) + 4px), var(--ink) calc(var(--m) + 4px) calc(var(--m) + 5px), transparent calc(var(--m) + 5px)),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--sindoor) 9%, transparent) 0 2.6rem, transparent calc(2.6rem + 1px)),
+    var(--grain);
+  box-shadow: 0 0 0 1px var(--rule), 0 22px 40px -30px rgba(40, 12, 6, 0.65);
+}
 .focus-mode .reading > * { display: none; }
-.focus-mode .reading > .current { display: block; animation: settle 0.5s ease both; }
-.focus-mode .reading { font-size: calc(1.45rem * var(--reader-scale)); }
+.focus-mode .reading > .current { display: block; justify-self: center; max-width: 100%; animation: settle 0.5s ease both; }
 .focus-mode .current.verse { margin: 0; }
-@keyframes settle { from { opacity: 0; } to { opacity: 1; } }
+.focus-mode .current.speaker, .focus-mode .current.text-note { margin: 0; text-align: center; }
 
 /* ---------- Mantras ---------- */
 
 .script-toggle { display: flex; margin-bottom: 2.5rem; border: 1px solid var(--rule); }
-.script-toggle .btn { flex: 1; border: 0; padding: 0.4rem 0.25rem; font-size: 1.05rem; white-space: nowrap; }
+.script-toggle .btn { flex: 1; border: 0; padding: 0.4rem 0.25rem; font-size: 0.85rem; white-space: nowrap; }
 .script-toggle .btn + .btn { border-left: 1px solid var(--rule); }
 .script-toggle .btn[aria-pressed='true'] { background: var(--fill); color: var(--on-fill); }
 .mantra { padding: 2.25rem 0; border-top: 1px solid var(--rule); }
 .mantra:last-of-type { border-bottom: 1px solid var(--rule); }
-.mantra .purpose { color: var(--ink-soft); font-size: 1rem; margin-bottom: 1rem; }
-.mantra .deva { font-size: calc(1.5rem * var(--reader-scale)); line-height: 1.9; color: var(--ink); }
-.mantra .latin { font-size: calc(1.15rem * var(--reader-scale)); margin-top: 0.75rem; }
+.mantra .purpose { color: var(--ink-soft); font-size: 0.92rem; margin-bottom: 1rem; }
+.mantra .deva { font-size: calc(1.5rem * var(--reader-scale)); line-height: 1.9; }
+.mantra .latin { font-size: calc(1.05rem * var(--reader-scale)); margin-top: 0.75rem; }
 .mantra .deva + .latin { color: var(--ink-soft); }
 .mantra .line { display: block; overflow-wrap: anywhere; }
 .mantra-foot { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
-.mantra-foot .tally { color: var(--ink-soft); font-size: 0.95rem; }
+.tally { color: var(--ink-soft); font-size: 0.85rem; }
 [data-script='deva'] .mantra.both .latin, [data-script='latin'] .mantra.both .deva { display: none; }
 [data-script='latin'] .mantra.both .latin { color: var(--ink); }
+.mantra.found .deva, .mantra.found .latin { background: color-mix(in srgb, var(--gold) 22%, transparent); }
 
-/* Japa counter */
-dialog.japa {
-  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0;
-  background: var(--paper); color: var(--ink);
-}
-dialog.japa::backdrop { background: var(--paper); }
+/* Japa: the counter is the cover's roundel. Every repetition ties one more dot into the cloth. */
+dialog.japa { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; color: var(--cloth-ivory);
+  background-color: var(--cloth);
+  background-image: radial-gradient(ellipse at 50% 55%, rgba(190, 48, 40, 0.5) 0%, rgba(138, 24, 28, 0) 55%), radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(40, 4, 6, 0.5) 100%), var(--weave); }
+dialog.japa::backdrop { background: var(--cloth); }
+dialog.japa :focus-visible { outline-color: var(--cloth-ivory); }
 .japa-inner { height: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: 1rem clamp(1rem, 4vw, 2rem) calc(1rem + env(safe-area-inset-bottom)); max-width: 34rem; margin: 0 auto; }
 .japa-top { display: flex; justify-content: space-between; align-items: center; }
-.japa-text { text-align: center; font-size: 1.2rem; line-height: 1.7; max-height: 24dvh; overflow: auto; margin-top: 0.5rem; }
+.japa-top .small { color: var(--cloth-soft); }
+.japa-text { text-align: center; font-size: 1.1rem; line-height: 1.7; max-height: 24dvh; overflow: auto; margin-top: 0.5rem; }
 .japa-text .line { display: block; }
-.bead-button {
-  align-self: center; justify-self: center; position: relative;
-  width: min(78vw, 46dvh, 22rem); aspect-ratio: 1; border-radius: 50%;
-  background: none; border: 0; cursor: pointer; padding: 0; touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent; user-select: none;
-}
+.japa-text .rb, .japa-text .vn { color: var(--zari); }
+.japa .btn.quiet { color: var(--cloth-ivory); border-color: rgba(248, 239, 217, 0.4); }
+.japa .btn.quiet:hover { background: rgba(248, 239, 217, 0.1); border-color: var(--cloth-ivory); color: var(--cloth-ivory); }
+.bead-button { align-self: center; justify-self: center; position: relative; width: min(80vw, 48dvh, 23rem); aspect-ratio: 1; border-radius: 50%; background: none; border: 0; cursor: pointer; padding: 0; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
 .bead-button svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.bead { fill: none; stroke: var(--rule); stroke-width: 0.5; transition: fill 0.25s ease, stroke 0.25s ease; }
-.bead.told { fill: var(--sindoor); stroke: var(--sindoor); }
-.bead.meru { fill: var(--gold); stroke: var(--gold); }
+.bead .ring { fill: none; stroke: rgba(248, 239, 217, 0.3); stroke-width: 0.45; transition: stroke 0.25s ease; }
+.bead .pip { fill: var(--zari); opacity: 0; transition: opacity 0.25s ease; }
+.bead.told .ring { stroke: var(--cloth-ivory); }
+.bead.told .pip { opacity: 1; }
+.bead.meru { fill: var(--zari); stroke: var(--zari); }
 .bead-button .count { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.bead-button .count b { font-family: var(--display); font-weight: 500; font-size: clamp(4rem, 22vw, 6.5rem); line-height: 1; color: var(--maroon); font-variant-numeric: lining-nums; }
-.bead-button .count span { color: var(--ink-soft); font-size: 1rem; }
+.bead-button .count b { font-weight: 300; letter-spacing: -0.03em; font-size: clamp(4rem, 22vw, 6.5rem); line-height: 1; }
+.bead-button .count span { color: var(--cloth-soft); font-size: 0.95rem; }
 .bead-button:active .count b { transform: scale(0.96); }
 .japa-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-.japa-status { text-align: center; min-height: 1.7em; color: var(--sindoor); font-family: var(--display); font-style: italic; font-size: 1.2rem; }
+.japa-status { text-align: center; min-height: 1.7em; color: var(--zari); font-style: italic; font-size: 0.95rem; }
 
 /* ---------- Today ---------- */
 
 .today-date { text-align: center; }
-.today-date .weekday { font-family: var(--display); font-weight: 500; font-size: clamp(3rem, 14vw, 5rem); line-height: 1; color: var(--maroon); }
-.today-date .date { color: var(--ink-soft); margin: 0.5rem 0 1.5rem; }
+.today-date .weekday { font-weight: 300; font-size: clamp(3rem, 14vw, 5.25rem); line-height: 1.3; color: var(--maroon); }
+.today-date .date { display: grid; gap: 0.1rem; margin: 0.25rem 0 1.5rem; color: var(--ink-soft); }
+.today-date .date [lang='gu'] { font-size: 1.2rem; color: var(--ink); }
+.today-date .date .en { font-size: 0.85rem; }
 .observance { border-left: 2px solid var(--sindoor); padding: 0.25rem 0 0.25rem 1rem; margin: 0.75rem 0; }
 .ref-list li { padding: 0.9rem 0; border-bottom: 1px dotted var(--rule); }
 .ref-list li:first-child { border-top: 1px dotted var(--rule); }
 .ref-list a { color: var(--ink); text-decoration: none; display: block; }
 .ref-list a:hover { color: var(--sindoor); }
-.ref-list .tally { display: block; color: var(--ink-soft); font-size: 0.95rem; font-style: italic; }
+.ref-list .tally { display: block; }
 
-/* ---------- Puja ---------- */
+/* ---------- Puja: the steps of a vav ----------
+   A stepwell is entered by going down. Each stage of the puja is one tread lower,
+   and the water waits at the bottom. */
 
-.puja-steps { display: flex; justify-content: center; gap: 0.5rem; margin: 0 0 3rem; }
-.puja-steps button {
-  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: none; cursor: pointer;
-  font-family: var(--display); font-weight: 500; font-size: 1.15rem; color: var(--ink-soft);
-}
-.puja-steps button.done { border-color: var(--sindoor); color: var(--sindoor); }
-.puja-steps button[aria-current='step'] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+.puja-steps { display: flex; justify-content: center; align-items: flex-start; margin: 0 0 2.5rem; }
+.puja-steps li { position: relative; margin-top: calc(var(--i) * 9px); }
+.puja-steps li + li::before { content: ''; position: absolute; left: 0; top: -9px; height: 11px; border-left: 2px solid var(--rule); }
+.puja-steps button { display: grid; place-items: center; width: 50px; height: 46px; padding: 0; background: none; border: 0; border-top: 2px solid var(--rule); border-radius: 0; cursor: pointer; color: var(--ink-soft); }
+.puja-steps button .guj { font-size: 1.3rem; line-height: 1; }
+.puja-steps button.done { border-top-color: var(--sindoor); color: var(--sindoor); }
+.puja-steps li:has(.done) + li::before { border-left-color: var(--sindoor); }
+.puja-steps button[aria-current='step'] { background: var(--fill); border-top-color: var(--fill); color: var(--on-fill); }
+.puja-steps .water { width: 34px; height: 46px; padding-top: 7px; color: var(--indigo); }
+.puja-steps .water svg { display: block; width: 100%; height: 22px; }
+.puja-steps .water path { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; }
 .puja-step { text-align: center; min-height: 22rem; }
-.puja-step .count { font-family: var(--display); font-style: italic; color: var(--sindoor); font-size: 1.2rem; }
-.puja-step h2 { font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 8vw, 3rem); line-height: 1.1; color: var(--maroon); margin: 0.5rem 0 2rem; text-wrap: balance; }
+.puja-step:not([hidden]) { animation: settle 0.5s ease both; }
+.puja-step .count { font-style: italic; font-size: 0.95rem; color: var(--sindoor); }
+.puja-step h2 { font-weight: 300; letter-spacing: -0.015em; font-size: clamp(2rem, 8vw, 3rem); line-height: 1.1; color: var(--maroon); margin: 0.5rem 0 2rem; text-wrap: balance; }
 .puja-step .toc { text-align: left; }
 .puja-step .rule-quote { margin: 0 auto 1.5rem; max-width: 26rem; }
-.puja-step:not([hidden]) { animation: settle 0.5s ease both; }
 .puja-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; }
 .lamp { width: 5.5rem; height: 6.5rem; margin: 0 auto 1.5rem; display: block; }
-.lamp .flame { fill: var(--sindoor); transform-origin: 50% 80%; animation: flicker 4s ease-in-out infinite; }
-.lamp .glow { fill: var(--gold); opacity: 0.16; }
-.lamp .bowl { fill: none; stroke: var(--gold); stroke-width: 1.5; }
-@keyframes flicker { 0%, 100% { transform: scale(1, 1); } 40% { transform: scale(0.96, 1.05) rotate(-1deg); } 70% { transform: scale(1.03, 0.97) rotate(1deg); } }
+@media (min-width: 48rem) {
+  .puja-steps li { margin-top: calc(var(--i) * 12px); }
+  .puja-steps li + li::before { top: -12px; height: 14px; }
+  .puja-steps button { width: 68px; height: 54px; }
+  .puja-steps button .guj { font-size: 1.55rem; }
+  .puja-steps .water { width: 46px; height: 54px; }
+}
 
-/* ---------- Rules, consultation, search ---------- */
+/* ---------- Rules ---------- */
 
 .rules > li { padding: 0.9rem 0 0.9rem 1.5rem; border-bottom: 1px dotted var(--rule); position: relative; }
 .rules > li::before { content: '॥'; position: absolute; left: 0; color: var(--sindoor); }
 .rules ol { margin: 0.75rem 0 0; counter-reset: s; }
 .rules ol li { counter-increment: s; padding: 0.3rem 0 0.3rem 2rem; position: relative; }
-.rules ol li::before { content: counter(s) '.'; position: absolute; left: 0; color: var(--sindoor); font-family: var(--display); font-style: italic; font-size: 1.15em; }
+.rules ol li::before { content: counter(s) '.'; position: absolute; left: 0; color: var(--sindoor); }
+
+/* ---------- Consultation: kept behind a jali ---------- */
 
 .lock { text-align: center; }
+.jali { display: block; width: min(15rem, 68%); height: auto; margin: 0 auto 2rem; overflow: visible; }
+.jali .lattice { stroke: var(--gold); stroke-width: 0.9; fill: none; }
+.jali .frame { stroke: var(--gold); stroke-width: 1.4; fill: none; }
+.jali .frame.inner { stroke-width: 0.8; opacity: 0.6; }
+.jali .eye { fill: var(--sindoor); }
 .lock form { display: grid; gap: 1rem; max-width: 22rem; margin: 2rem auto 0; text-align: left; }
 .lock label { font-size: 1rem; }
-.lock input[type='password'], .search-box input {
-  width: 100%; min-height: 48px; padding: 0.5rem 0.75rem; font: inherit; color: var(--ink);
-  background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 0;
-}
+.lock input[type='password'], .search-box input { width: 100%; min-height: 48px; padding: 0.5rem 0.75rem; font: inherit; color: var(--ink); background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 0; }
 .lock .check { display: flex; gap: 0.6rem; align-items: center; min-height: 44px; }
 .lock .check input { width: 1.25rem; height: 1.25rem; accent-color: var(--maroon); }
 .lock .error { color: var(--sindoor); min-height: 1.7em; }
 .remedy { padding: 2rem 0; border-top: 1px solid var(--rule); }
-.remedy h2 { font-family: var(--display); font-weight: 500; font-size: 1.75rem; color: var(--maroon); margin-bottom: 0.5rem; }
-.remedy h3 { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 1.3rem; color: var(--sindoor); margin: 1rem 0 0.25rem; }
+.remedy h2 { font-weight: 400; font-size: 1.3rem; color: var(--maroon); margin-bottom: 0.5rem; }
+.remedy h3 { font-style: italic; font-weight: 400; font-size: 0.95rem; color: var(--sindoor); margin: 1rem 0 0.25rem; }
 .remedy li { padding-left: 1.25rem; position: relative; margin: 0.35rem 0; }
 .remedy li::before { content: ''; position: absolute; left: 0.1rem; top: 0.75em; width: 0.4rem; height: 0.4rem; background: var(--sindoor); transform: rotate(45deg); }
 .remedy li.sub { margin-left: 1.5rem; }
 .remedy p { margin: 0.35rem 0; }
 
+/* ---------- Search ---------- */
+
 .search-box { margin-bottom: 2rem; }
 .search-box label { display: block; margin-bottom: 0.5rem; }
 .results li { padding: 1rem 0; border-bottom: 1px dotted var(--rule); }
 .results a { color: var(--ink); text-decoration: none; display: block; }
-.results .from { display: block; font-family: var(--display); font-style: italic; color: var(--sindoor); font-size: 1.05rem; }
+.results .from { display: block; font-style: italic; font-size: 0.95rem; color: var(--sindoor); }
 .results mark { background: color-mix(in srgb, var(--gold) 35%, transparent); color: inherit; }
 .results a:hover .hit { color: var(--maroon); }
 
@@ -392,198 +560,3 @@ dialog.japa::backdrop { background: var(--paper); }
   .running-head, .foot-nav, .reader-bar, .rail, .resume { display: none !important; }
   body { background: #fff; color: #000; }
 }
-
-/* ---------- Montserrat and the Gujarati dress ---------- */
-
-[lang='sa'] { font-family: var(--deva); }
-.book-title { font-style: normal; font-weight: 500; font-size: 1rem; letter-spacing: 0.01em; }
-.head-nav a, .foot-nav a, .tool { font-weight: 500; font-size: 0.9rem; letter-spacing: 0.01em; }
-.foot-nav a { font-size: 0.85rem; }
-.btn { font-weight: 500; font-size: 0.9rem; letter-spacing: 0.02em; padding: 0.4rem 1.4rem; }
-.chapter-head h1, .today-date .weekday, .puja-step h2 { font-weight: 300; letter-spacing: -0.015em; }
-.chapter-head h1 { font-size: clamp(1.9rem, 7vw, 3rem); line-height: 1.15; }
-.chapter-head .step, .puja-step .count, .speaker, .results .from, .remedy h3, .japa-status { font-style: italic; font-weight: 400; font-size: 0.95rem; }
-.speaker { font-size: 1em; }
-h2.section, .contents-step h2, .remedy h2 { font-weight: 400; font-size: 1.3rem; letter-spacing: -0.005em; }
-.contents-step h2 .num { font-weight: 400; font-style: normal; font-size: 0.95rem; }
-.toc .extent, .ref-list .tally { font-style: normal; font-size: 0.85rem; }
-.reading { font-size: calc(1.1rem * var(--reader-scale)); line-height: 1.8; }
-.reading [lang='sa'], .mantra .deva { letter-spacing: 0; }
-.focus-mode .reading { font-size: calc(1.3rem * var(--reader-scale)); }
-.mantra .latin { font-size: calc(1.05rem * var(--reader-scale)); }
-.mantra .purpose { font-size: 0.92rem; }
-.reader-controls button { font-weight: 500; font-size: 0.85rem; }
-.reader-controls .where, .small, .colophon { font-size: 0.85rem; }
-.script-toggle .btn { font-size: 0.85rem; }
-.puja-steps button { font-weight: 400; font-size: 0.95rem; }
-.bead-button .count b { font-weight: 300; letter-spacing: -0.03em; }
-.awaiting-text strong { font-weight: 400; font-size: 1.3rem; }
-.japa-text { font-size: 1.1rem; }
-.rules ol li::before { font-style: normal; font-size: 1em; }
-
-.o-dot { fill: var(--gold); }
-.ornament { width: 11rem; height: 1.1rem; }
-
-/* Toran over the doorway */
-.toran { display: block; width: min(100%, 22rem); margin: 0 auto 1.75rem; overflow: hidden; }
-.toran.full { width: 100%; }
-.t-string { stroke: var(--maroon); stroke-width: 1.2; }
-.t-flower { fill: var(--gold); }
-.t-eye { fill: var(--sindoor); }
-.t-bud { fill: var(--sindoor); }
-.t-leaf { fill: var(--leaf); }
-.t-vein { stroke: var(--paper); stroke-width: 0.8; opacity: 0.7; }
-
-/* Title page: a red-bound chopda with a bandhani border. The cover keeps its colour in both themes. */
-.cover {
-  background-color: #8f1a1d;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='3.5' cy='3.5' r='1.9' fill='none' stroke='%23f8efd9' stroke-width='1.1'/%3E%3Ccircle cx='10.5' cy='10.5' r='1.9' fill='none' stroke='%23f8efd9' stroke-width='1.1'/%3E%3Ccircle cx='10.5' cy='3.5' r='0.7' fill='%23e3b24a'/%3E%3Ccircle cx='3.5' cy='10.5' r='0.7' fill='%23e3b24a'/%3E%3C/svg%3E");
-  padding: 21px;
-}
-.cover-inner {
-  background: #8f1a1d; border: 1px solid #e3b24a; outline: 1px solid #e3b24a; outline-offset: -6px;
-  padding: clamp(2.5rem, 9vw, 4.5rem) clamp(1.25rem, 6vw, 3rem); text-align: center; color: #f8efd9;
-}
-.cover h1 { font-weight: 300; font-size: clamp(2.2rem, 9.5vw, 4rem); line-height: 1.08; letter-spacing: -0.025em; color: #f8efd9; margin: 0 0 1rem; }
-.cover .sub { font-style: italic; font-size: 1rem; color: #f1d9a6; margin-bottom: 2rem; }
-.cover .imprint { margin: 2rem auto 0; font-size: 0.9rem; color: #f3e3c2; max-width: 26rem; }
-.cover .o-line { stroke: #e3b24a; } .cover .o-dot { fill: #e3b24a; } .cover .o-seed { fill: #f8efd9; }
-.cover .btn { background: #f8efd9; border-color: #f8efd9; color: #7a1418; margin-top: 2rem; }
-.cover .btn:hover { background: #e3b24a; border-color: #e3b24a; color: #3a0c0e; }
-.cover :focus-visible { outline-color: #f8efd9; }
-.toran-wrap .toran { width: 100%; margin-bottom: 0; }
-
-/* ================= Art direction pass ================= */
-
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation: 0.25s ease both vt-out; }
-::view-transition-new(root) { animation: 0.45s ease both vt-in; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; } }
-
-.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.guj { font-family: 'Noto Serif Gujarati', var(--deva); font-weight: 300; }
-
-/* Paper has a tooth. */
-body {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-:root[data-theme='predawn'] body {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .75 0 0 0 0 .5 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-body.bare main { padding: 0; }
-.home-body { padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 5vw, 2.5rem) clamp(4rem, 9vw, 7rem); }
-
-/* ---------- The cover: red cloth, a toran, and a bandhani roundel counted like a mala ---------- */
-.hero {
-  position: relative; min-height: calc(100svh - var(--head-h) - var(--foot-h));
-  display: grid; grid-template-rows: auto 1fr auto auto; justify-items: center; align-items: center;
-  padding: 0 1rem clamp(1.25rem, 3vh, 2.5rem); overflow: hidden; color: #f8efd9; text-align: center;
-  background-color: #8a181c;
-  background-image:
-    radial-gradient(ellipse at 50% 46%, rgba(190, 48, 40, 0.55) 0%, rgba(138, 24, 28, 0) 55%),
-    radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(40, 4, 6, 0.55) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h3v3H0zM3 3h3v3H3z' fill='%23000' fill-opacity='.07'/%3E%3C/svg%3E");
-}
-.hero .toran { width: calc(100% + 2rem); max-width: none; margin: 0 -1rem; height: 34px; }
-.hero .t-string { stroke: #f1d9a6; } .hero .t-leaf { fill: #3f7a4c; } .hero .t-flower { fill: #e9a92a; } .hero .t-eye, .hero .t-bud { fill: #f8efd9; } .hero .t-vein { stroke: #8a181c; }
-.medallion { position: relative; width: min(92vw, 68svh, 40rem); aspect-ratio: 1; margin: clamp(0.5rem, 2vh, 2rem) 0; }
-.medallion svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.medallion circle { transform-box: fill-box; transform-origin: center; animation: tie 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; animation-delay: var(--d); }
-.medallion .knot { fill: none; stroke: #f8efd9; stroke-width: 1.15; }
-.medallion .knot.gold { stroke: #e9b548; }
-.medallion .knot.meru { fill: #e9b548; stroke: #e9b548; }
-.medallion .seed { fill: #e9b548; }
-@keyframes tie { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: scale(1); } }
-.hero-text { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; padding: 0 16%; animation: rise 1.1s 1.2s ease both; }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.hero h1 { font-weight: 300; font-size: clamp(1.9rem, min(8.4vw, 6.2svh), 3.9rem); line-height: 1.04; letter-spacing: -0.03em; color: #f8efd9; }
-.hero .sub { font-style: italic; font-size: clamp(0.8rem, 2.6vw, 1rem); color: #f1d9a6; margin: 0.9em 0 1.4em; }
-.hero .btn { background: #f8efd9; border-color: #f8efd9; color: #7a1418; }
-.hero .btn:hover { background: #e9b548; border-color: #e9b548; color: #3a0c0e; }
-.hero .imprint { max-width: 26rem; font-size: 0.85rem; line-height: 1.6; color: #f3e3c2; animation: rise 1s 1.6s ease both; }
-.hero .cue {
-  margin-top: 1.25rem; color: #f1d9a6; text-decoration: none; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.04em;
-  min-height: 44px; display: inline-flex; flex-direction: column; align-items: center; gap: 0.4rem; animation: rise 1s 1.9s ease both;
-}
-.hero .cue::after { content: ''; width: 1px; height: 1.25rem; background: #e9b548; transform-origin: top; animation: drip 2.4s 2.5s ease-in-out infinite; }
-@keyframes drip { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
-.hero :focus-visible { outline-color: #f8efd9; }
-/* Bandhani selvedge where cloth meets paper. */
-.hero::after, .endpaper::before {
-  content: ''; position: absolute; left: 0; right: 0; height: 14px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='7' cy='7' r='2.1' fill='none' stroke='%23f8efd9' stroke-width='1.1'/%3E%3Ccircle cx='0' cy='0' r='.8' fill='%23e9b548'/%3E%3Ccircle cx='14' cy='14' r='.8' fill='%23e9b548'/%3E%3Ccircle cx='14' cy='0' r='.8' fill='%23e9b548'/%3E%3Ccircle cx='0' cy='14' r='.8' fill='%23e9b548'/%3E%3C/svg%3E");
-}
-.hero::after { bottom: 0; }
-.hero { padding-bottom: calc(clamp(1.25rem, 3vh, 2.5rem) + 14px); }
-
-/* ---------- Contents as a spread ---------- */
-.contents { margin-top: 0; }
-.contents-head { text-align: center; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
-.contents-head h2 { font-weight: 300; font-size: clamp(1.5rem, 4.5vw, 2.25rem); letter-spacing: -0.02em; color: var(--maroon); margin-top: 1.5rem; }
-.contents-step { margin-top: 0; padding: 2rem 0; border-top: 1px solid var(--rule); display: grid; gap: 1rem; }
-.contents-step:last-of-type { border-bottom: 1px solid var(--rule); }
-.step-mark { display: flex; align-items: baseline; gap: 1rem; }
-.step-mark .guj { font-size: 3.25rem; line-height: 0.9; color: var(--sindoor); min-width: 2.5rem; }
-.step-mark h3 { margin: 0; font-weight: 400; font-size: 1.15rem; line-height: 1.35; color: var(--maroon); }
-.contents-step .toc li:last-child { border-bottom: 0; }
-.contents-step .toc a { position: relative; transition: padding-left 0.3s ease; }
-.contents-step .toc a::before {
-  content: ''; position: absolute; left: 0; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: 1.2px solid var(--sindoor); border-radius: 50%;
-  opacity: 0; transform: scale(0.3); transition: opacity 0.3s ease, transform 0.3s ease;
-}
-.contents-step .toc a:hover, .contents-step .toc a:focus-visible { padding-left: 1.25rem; }
-.contents-step .toc a:hover::before, .contents-step .toc a:focus-visible::before { opacity: 1; transform: none; }
-.contents-step .plain-step { padding: 0; }
-@media (min-width: 48rem) {
-  .contents-step { grid-template-columns: 17rem 1fr; gap: 2.5rem; padding: 2.5rem 0; align-items: start; }
-  .step-mark { flex-direction: column; gap: 0.75rem; position: sticky; top: calc(var(--head-h) + 1.5rem); }
-  .step-mark .guj { font-size: 4.5rem; }
-  .contents-step .toc a { padding-top: 0.35rem; }
-}
-
-.endpaper {
-  position: relative; background: #8a181c; color: #f3e3c2; text-align: center; font-size: 0.85rem;
-  padding: calc(14px + 3rem) 1rem 3rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h3v3H0zM3 3h3v3H3z' fill='%23000' fill-opacity='.07'/%3E%3C/svg%3E");
-}
-.endpaper::before { top: 0; }
-.endpaper p { margin-top: 1.25rem; }
-.endpaper .o-line { stroke: #e9b548; } .endpaper .o-dot { fill: #e9b548; } .endpaper .o-seed { fill: #f8efd9; }
-
-/* ---------- Chapter openers: a lamp niche ---------- */
-.chapter-head.niche {
-  max-width: 27rem; margin: 0 auto 3.5rem; padding: 0 0 2.5rem; position: relative;
-}
-/* The niche's walls and sill start where the arch ends. */
-.chapter-head.niche::after {
-  content: ''; position: absolute; inset: 7rem 0 0 0; pointer-events: none;
-  border: 1px solid var(--gold); border-top: 0;
-}
-.chapter-head.niche::before {
-  content: ''; position: absolute; inset: 7rem 2.25% 6px 2.25%; pointer-events: none;
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); border-top: 0;
-}
-.chapter-head.niche > :not(.arch):not(.ornament) { margin-left: 1.75rem; margin-right: 1.75rem; }
-.chapter-head.niche .step { margin-top: 1rem; }
-.arch { position: relative; height: 7rem; margin: 0 0 0.5rem; }
-.arch-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.arch-line path { fill: none; stroke: var(--gold); stroke-width: 1; }
-.arch-line path.inner { opacity: 0.55; }
-.arch-flame { position: absolute; left: 50%; bottom: 0; width: 2.25rem; height: 3.15rem; margin-left: -1.125rem; }
-.arch-flame .flame { fill: var(--sindoor); transform-box: fill-box; transform-origin: 50% 90%; animation: flicker 4s ease-in-out infinite; }
-.arch-flame .glow { fill: var(--gold); opacity: 0.2; }
-.arch-flame .bowl { fill: none; stroke: var(--gold); stroke-width: 1.3; }
-.chapter-head.niche h1 { font-size: clamp(1.7rem, 6vw, 2.5rem); }
-
-/* The verse being read carries a tied dot in the margin. */
-.reading .verse.here::before {
-  content: ''; position: absolute; left: -0.95rem; top: 0.72em; width: 7px; height: 7px; border: 1.2px solid var(--sindoor); border-radius: 50%;
-}
-@media (min-width: 48rem) { .reading .verse.here::before { left: -1.5rem; } }
-.focus-mode .reading .verse.here::before { display: none; }
-
-.puja-steps button .guj { font-size: 1.2rem; line-height: 1; }
-.puja-steps button { width: 46px; height: 46px; }
-.today-date .weekday { font-size: clamp(2.75rem, 13vw, 5rem); }

@@ -48,3 +48,7 @@ Things noticed while setting the book. **Nothing below was changed.** Every word
 - **Japa counts** come from the mantra's own note ("27 times", "108 Times"). Where the note gives no count, the counter runs freely on a 108-bead mala and says so.
 - **Tithi and nakshatra are not calculated.** The Today page lists the tithi-linked mantras as a reference to use with a panchang.
 - **Weekday observances** come from the Consultation, so they show on the Today page only on a device where the Consultation has been opened.
+- **Gujarati on the site is mine, not the manual's.** The title (આધ્યાત્મિક સાધના), its subtitle (નિત્ય પૂજાની પોથી), the navigation (અનુક્રમ, આજ, પૂજા, મંત્ર, શોધ, પરોઢ, દિવસ) and the headings (પૂજાનો ક્રમ, આજનો વાર, દરરોજ, તિથિ પ્રમાણે) are interface wording added for the Gujarati theme. Tell me if any word should read differently. No mantra or verse has been put into Gujarati script.
+- **શુભ and લાભ** at the top corners of the cover are not in the manual. They are there because they are what is written on a chopda and beside a Gujarati door.
+- **No sathiyo.** A chopda's first page usually carries one in kumkum. It is left out because this page is public and the mark is easily misread out of context. It can be added.
+

@@ -96,10 +96,13 @@ import { mantras } from '../lib/content';
       const r = Math.min(2.4, (Math.PI * 92) / (beads + 1) / 2.6);
       for (let i = 0; i < beads; i++) {
         const a = ((i + 1) / (beads + 1)) * Math.PI * 2 - Math.PI / 2; // the gap at the top is the meru bead's
-        const c = document.createElementNS(NS, 'circle');
-        c.setAttribute('cx', String(50 + 46 * Math.cos(a))); c.setAttribute('cy', String(50 + 46 * Math.sin(a)));
-        c.setAttribute('r', String(r)); c.setAttribute('class', 'bead');
-        mala.append(c);
+        // Each bead is a boond: a tied ring that gains its gold centre once it is told.
+        const x = String(50 + 46 * Math.cos(a)), y = String(50 + 46 * Math.sin(a));
+        const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'bead');
+        const ring = document.createElementNS(NS, 'circle'); ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', String(r)); ring.setAttribute('class', 'ring');
+        const pip = document.createElementNS(NS, 'circle'); pip.setAttribute('cx', x); pip.setAttribute('cy', y); pip.setAttribute('r', String(r * 0.38)); pip.setAttribute('class', 'pip');
+        g.append(ring, pip);
+        mala.append(g);
       }
       const meru = document.createElementNS(NS, 'circle');
       meru.setAttribute('cx', '50'); meru.setAttribute('cy', '4'); meru.setAttribute('r', String(Math.max(1.6, r * 1.25))); meru.setAttribute('class', 'bead meru');

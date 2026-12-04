@@ -2,12 +2,22 @@
 import Book from '../layouts/Book.astro';
 import { STEPS, texts, mantras, misc, href, textUrl } from '../lib/content';
 const lampRule = misc.find((m) => /dhoop|deepam/i.test(m.text))?.text;
+const guj = ['૧', '૨', '૩', '૪', '૫', '૬'];
 const extent = (t: (typeof texts)[number]) => (t.pending ? 'Text to be added' : t.count ? `${t.count} ${t.unit}` : '');
 ---
 <Book title="Puja" section="puja">
   <div class="page" id="puja">
     <ol class="puja-steps" aria-label="Steps of the puja">
-      {STEPS.map((s, i) => <li><button type="button" data-go={i} aria-label={`Step ${i + 1}: ${s.label}`}><span class="guj" aria-hidden="true">{['૧', '૨', '૩', '૪', '૫', '૬'][i]}</span></button></li>)}
+      {STEPS.map((s, i) => (
+        <li style={`--i:${i}`}>
+          <button type="button" data-go={i} aria-label={`Step ${i + 1}: ${s.label}`}><span class="guj" aria-hidden="true">{guj[i]}</span></button>
+        </li>
+      ))}
+      <li class="water" style={`--i:${STEPS.length}`} aria-hidden="true">
+        <svg viewBox="0 0 34 22" focusable="false">
+          <path d="M2 4 q3.75 -3 7.5 0 t7.5 0 t7.5 0 t7.5 0" /><path d="M2 11 q3.75 -3 7.5 0 t7.5 0 t7.5 0 t7.5 0" /><path d="M2 18 q3.75 -3 7.5 0 t7.5 0 t7.5 0 t7.5 0" />
+        </svg>
+      </li>
     </ol>
 
     {STEPS.map((s, i) => (
@@ -49,6 +59,9 @@ const extent = (t: (typeof texts)[number]) => (t.pending ? 'Text to be added' : 
     const d = new Date(); const today = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     let at = 0;
     try { const s = JSON.parse(localStorage.getItem('sp:puja') || 'null'); if (s && s.date === today) at = Math.min(steps.length - 1, s.step); } catch {}
+    // A square of the gharchola on the cover opens the puja at its own step.
+    const asked = location.hash.match(/^#step-(\d)$/);
+    if (asked) at = Math.max(0, Math.min(steps.length - 1, Number(asked[1]) - 1));
     const show = (i: number, focus = false) => {
       at = Math.max(0, Math.min(steps.length - 1, i));
       steps.forEach((s, j) => (s.hidden = j !== at));

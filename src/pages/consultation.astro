@@ -1,6 +1,7 @@
 ---
 import Book from '../layouts/Book.astro';
 import Ornament from '../components/Ornament.astro';
+import Jali from '../components/Jali.astro';
 ---
 <Book title="Consultation">
   <div class="page">
@@ -10,6 +11,7 @@ import Ornament from '../components/Ornament.astro';
     </header>
 
     <section class="lock" id="lock">
+      <Jali />
       <p class="lede">This section is encrypted. It opens only on this device, with your passphrase.</p>
       <form id="lock-form">
         <div>

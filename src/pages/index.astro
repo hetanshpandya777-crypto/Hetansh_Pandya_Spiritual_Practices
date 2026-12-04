@@ -20,32 +20,68 @@ const rings = [
   ring(27, 159, 1, 'seed', 860, 22),
   ring(72, 143, 1, 'seed', 1100, 6),
 ];
+// A bandhani cluster for each step: as many tied dots as the step's number.
+// Three is a trikunti, four a chaubundi; the others follow the same logic.
+const clusters: [number, number][][] = [
+  [[30, 30]],
+  [[19, 30], [41, 30]],
+  [[30, 18], [18, 39], [42, 39]],
+  [[18, 18], [42, 18], [18, 42], [42, 42]],
+  [[16, 16], [44, 16], [30, 30], [16, 44], [44, 44]],
+  [[30, 13], [44.7, 21.5], [44.7, 38.5], [30, 47], [15.3, 38.5], [15.3, 21.5]],
+];
 const extent = (t: (typeof texts)[number]) => (t.pending ? 'Text to be added' : t.count ? `${t.count} ${t.unit}` : '');
 ---
 <Book section="contents" bare>
-  <section class="hero" aria-labelledby="book">
-    <Toran id="toran-hero" />
-    <div class="medallion">
-      <svg viewBox="-200 -200 400 400" aria-hidden="true" focusable="false">
-        {rings.map((ring) => ring.dots.map((d) => (
-          <circle cx={d.x} cy={d.y} r={d.r} class={d.cls} style={`--d:${d.delay}ms`} />
-        )))}
-      </svg>
-      <div class="hero-text">
-        <h1 id="book">Spiritual<br />Practices</h1>
-        <p class="sub">A manual of daily worship</p>
-        <a class="btn" href={href('/puja/')}>Begin today's puja</a>
+  <div class="cloth">
+    <section class="hero" aria-labelledby="book">
+      <Toran id="toran-hero" />
+      <span class="jamb l" lang="gu" aria-hidden="true">શુભ</span>
+      <span class="jamb r" lang="gu" aria-hidden="true">લાભ</span>
+      <div class="medallion">
+        <svg viewBox="-200 -200 400 400" aria-hidden="true" focusable="false">
+          {rings.map((ring) => ring.dots.map((d) => (
+            <circle cx={d.x} cy={d.y} r={d.r} class={d.cls} style={`--d:${d.delay}ms`} />
+          )))}
+        </svg>
+        <div class="hero-text">
+          <h1 id="book">
+            <span class="gu-title" lang="gu">આધ્યાત્મિક<br />સાધના</span>
+            <span class="en-title">Spiritual Practices</span>
+          </h1>
+          <a class="btn" href={href('/puja/')}>Begin today's puja</a>
+        </div>
       </div>
-    </div>
-    <p class="imprint">Mantras, stotras and the order of puja, kept as they were written down.</p>
-    <a class="cue" href="#contents-h">Contents</a>
-  </section>
+      <p class="sub"><span lang="gu">નિત્ય પૂજાની પોથી</span><span class="en">A manual of daily worship</span></p>
+      <a class="cue" href="#order">The order of puja</a>
+    </section>
+
+    <nav class="gharchola" aria-labelledby="order">
+      <h2 id="order"><span class="gu" lang="gu" aria-hidden="true">પૂજાનો ક્રમ</span><span class="en">The order of puja</span></h2>
+      <ol>
+        {STEPS.map((s, i) => (
+          <li>
+            <a href={`${href('/puja/')}#step-${i + 1}`}>
+              <span class="guj" aria-hidden="true">{guj[i]}</span>
+              <svg class="knots" viewBox="0 0 60 60" aria-hidden="true" focusable="false">
+                {clusters[i].map(([x, y]) => (
+                  <g><circle cx={x} cy={y} r="5" class="knot" /><circle cx={x} cy={y} r="1.7" class="seed" /></g>
+                ))}
+              </svg>
+              <span class="label"><span class="vh">Step {i + 1}: </span>{s.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="patola-band" aria-hidden="true"></div>
+  </div>
 
   <div class="home-body">
     <section class="contents page wide" aria-labelledby="contents-h">
       <header class="contents-head">
         <Ornament />
-        <h2 id="contents-h">Contents, in the order of puja</h2>
+        <h2 id="contents-h"><span class="gu" lang="gu" aria-hidden="true">અનુક્રમ</span><span class="en">Contents</span></h2>
       </header>
       {STEPS.map((s, i) => (
         <div class="contents-step">
@@ -82,7 +118,9 @@ const extent = (t: (typeof texts)[number]) => (t.pending ? 'Text to be added' : 
   </div>
 
   <footer class="endpaper">
+    <div class="patola-band" aria-hidden="true"></div>
     <Ornament />
-    <p>Set in Montserrat and Tiro Devanagari Sanskrit.<br />Works without a connection once opened.</p>
+    <p>Dressed after the crafts of Gujarat: a chopda's red cloth, bandhani dots, a gharchola grid and a patola border.</p>
+    <p>Set in Montserrat, Noto Serif Gujarati and Tiro Devanagari Sanskrit. Works without a connection once opened.</p>
   </footer>
 </Book>

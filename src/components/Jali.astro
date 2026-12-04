@@ -1,0 +1,20 @@
+---
+// A jali is a pierced stone screen: it lets the light through and keeps the room private.
+// Ahmedabad carves many of its screens as a grid of squares, each square holding one figure.
+// This one stands in front of the locked consultation.
+const arch = 'M0 216 V92 C0 54 62 30 120 0 C178 30 240 54 240 92 V216 Z';
+---
+<svg class="jali" viewBox="-6 -6 252 228" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="jali-cell" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 0 H24 M0 0 V24" class="lattice" />
+      <rect x="4.6" y="4.6" width="14.8" height="14.8" class="lattice" />
+      <path d="M12 1.5 L22.5 12 L12 22.5 L1.5 12 Z" class="lattice" />
+      <circle cx="12" cy="12" r="2.2" class="lattice" />
+    </pattern>
+    <clipPath id="jali-arch"><path d={arch} /></clipPath>
+  </defs>
+  <rect width="240" height="216" fill="url(#jali-cell)" clip-path="url(#jali-arch)" />
+  <path d={arch} class="frame" />
+  <path d={arch} class="frame inner" transform="translate(120 216) scale(1.045 1.035) translate(-120 -216)" />
+</svg>
