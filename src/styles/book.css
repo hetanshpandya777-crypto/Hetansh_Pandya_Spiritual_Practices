@@ -3,20 +3,23 @@
    vermilion for dandas, verse numbers and rubrics. */
 
 :root {
-  --paper: #efe5cc;
-  --paper-deep: #e5d8b6;
-  --ink: #2b1b14;
-  --ink-soft: #5a4437;
-  --sindoor: #b12c17;
-  --maroon: #6a1522;
-  --indigo: #232d62;
-  --gold: #8f6c1e;
-  --rule: #b9a373;
-  --fill: #6a1522;
-  --on-fill: #f3ead3;
+  --paper: #f4ead2;
+  --paper-deep: #eaddbb;
+  --ink: #2a1a14;
+  --ink-soft: #5c4638;
+  --sindoor: #b3261a;
+  --maroon: #7a1418;
+  --indigo: #1f2a5a;
+  --gold: #c98a12;
+  --leaf: #2f5d3a;
+  --rule: #c2a976;
+  --fill: #8f1a1d;
+  --on-fill: #f8efd9;
 
-  --text: 'Tiro Devanagari Sanskrit', 'Iowan Old Style', Georgia, serif;
-  --display: 'Cormorant Garamond', 'Tiro Devanagari Sanskrit', Georgia, serif;
+  /* Montserrat throughout; it has no Devanagari, so those lines fall to Tiro Devanagari Sanskrit. */
+  --text: 'Montserrat', 'Tiro Devanagari Sanskrit', system-ui, sans-serif;
+  --display: 'Montserrat', 'Tiro Devanagari Sanskrit', system-ui, sans-serif;
+  --deva: 'Tiro Devanagari Sanskrit', 'Noto Serif Devanagari', serif;
 
   --reader-scale: 1;
   --measure: 38rem;
@@ -33,7 +36,8 @@
   --sindoor: #e8704c;
   --maroon: #ecc08f;
   --indigo: #aeb8f0;
-  --gold: #c9a24d;
+  --gold: #e0a83a;
+  --leaf: #5f9468;
   --rule: #5b4a30;
   --fill: #7c2414;
   --on-fill: #f1e2bf;
@@ -50,7 +54,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--text);
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   line-height: 1.7;
   min-height: 100dvh;
   padding-bottom: calc(var(--foot-h) + env(safe-area-inset-bottom));
@@ -87,7 +91,7 @@ main:focus { outline: none; }
 }
 .head-nav { display: none; gap: 1.75rem; margin-left: auto; }
 .head-nav a, .foot-nav a, .tool {
-  font-family: var(--display); font-weight: 600; font-size: 1.125rem;
+  font-family: var(--display); font-weight: 500; font-size: 1.125rem;
   color: var(--ink); text-decoration: none; background: none; border: 0; cursor: pointer;
   min-height: 44px; display: inline-flex; align-items: center; padding: 0 0.25rem;
 }
@@ -137,7 +141,7 @@ main { padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 5vw, 2.5rem) 5rem; }
 }
 
 .title-page h1 {
-  font-family: var(--display); font-weight: 600;
+  font-family: var(--display); font-weight: 500;
   font-size: clamp(2.75rem, 11vw, 5rem); line-height: 0.95; letter-spacing: -0.01em;
   color: var(--maroon); margin: 1.5rem 0 1rem;
 }
@@ -147,13 +151,13 @@ main { padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 5vw, 2.5rem) 5rem; }
 .chapter-head { text-align: center; margin-bottom: 3rem; }
 .chapter-head .step { font-family: var(--display); font-style: italic; font-size: 1.125rem; color: var(--sindoor); }
 .chapter-head h1 {
-  font-family: var(--display); font-weight: 600; color: var(--maroon);
+  font-family: var(--display); font-weight: 500; color: var(--maroon);
   font-size: clamp(2.1rem, 7.5vw, 3.25rem); line-height: 1.05; margin: 0.5rem 0 1rem; text-wrap: balance;
 }
 .chapter-head .extent { color: var(--ink-soft); font-size: 1rem; margin-top: 1rem; }
 
 h2.section {
-  font-family: var(--display); font-weight: 600; font-size: 1.75rem; line-height: 1.2;
+  font-family: var(--display); font-weight: 500; font-size: 1.75rem; line-height: 1.2;
   color: var(--maroon); margin: 3rem 0 1rem;
 }
 .lede { color: var(--ink-soft); }
@@ -162,7 +166,7 @@ h2.section {
 .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
   padding: 0.4rem 1.25rem; border: 1px solid var(--maroon); background: transparent;
-  color: var(--maroon); font-family: var(--display); font-weight: 600; font-size: 1.125rem;
+  color: var(--maroon); font-family: var(--display); font-weight: 500; font-size: 1.125rem;
   text-decoration: none; cursor: pointer; border-radius: 0;
 }
 .btn:hover { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
@@ -178,7 +182,7 @@ h2.section {
 .contents-step { margin-top: 2.5rem; }
 .contents-step h2 {
   display: flex; align-items: baseline; gap: 0.75rem;
-  font-family: var(--display); font-weight: 600; font-size: 1.5rem; line-height: 1.25; color: var(--maroon);
+  font-family: var(--display); font-weight: 500; font-size: 1.5rem; line-height: 1.25; color: var(--maroon);
   padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule);
 }
 .contents-step h2 .num { color: var(--sindoor); font-style: italic; font-weight: 500; min-width: 1.5rem; }
@@ -214,7 +218,7 @@ h2.section {
 .unit:target .line, .unit.found .line { background: color-mix(in srgb, var(--gold) 22%, transparent); }
 
 .awaiting-text { text-align: center; color: var(--ink-soft); margin: 3rem 0; }
-.awaiting-text strong { display: block; font-family: var(--display); font-size: 1.5rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; }
+.awaiting-text strong { display: block; font-family: var(--display); font-size: 1.5rem; font-weight: 500; color: var(--ink); margin-bottom: 0.5rem; }
 
 /* Verse rail: one tick per shloka down the right edge on wide screens. */
 .rail { display: none; }
@@ -245,7 +249,7 @@ h2.section {
 .reader-controls .where { flex: 1; font-size: 0.95rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 0.5rem; }
 .reader-controls button {
   min-width: 44px; min-height: 44px; background: none; border: 0; cursor: pointer;
-  font-family: var(--display); font-weight: 600; font-size: 1.05rem; padding: 0 0.6rem; color: var(--ink);
+  font-family: var(--display); font-weight: 500; font-size: 1.05rem; padding: 0 0.6rem; color: var(--ink);
 }
 .reader-controls button:hover { color: var(--sindoor); }
 .reader-controls button[aria-pressed='true'] { color: var(--sindoor); box-shadow: inset 0 -2px 0 var(--sindoor); }
@@ -306,7 +310,7 @@ dialog.japa::backdrop { background: var(--paper); }
 .bead.told { fill: var(--sindoor); stroke: var(--sindoor); }
 .bead.meru { fill: var(--gold); stroke: var(--gold); }
 .bead-button .count { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.bead-button .count b { font-family: var(--display); font-weight: 600; font-size: clamp(4rem, 22vw, 6.5rem); line-height: 1; color: var(--maroon); font-variant-numeric: lining-nums; }
+.bead-button .count b { font-family: var(--display); font-weight: 500; font-size: clamp(4rem, 22vw, 6.5rem); line-height: 1; color: var(--maroon); font-variant-numeric: lining-nums; }
 .bead-button .count span { color: var(--ink-soft); font-size: 1rem; }
 .bead-button:active .count b { transform: scale(0.96); }
 .japa-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
@@ -315,7 +319,7 @@ dialog.japa::backdrop { background: var(--paper); }
 /* ---------- Today ---------- */
 
 .today-date { text-align: center; }
-.today-date .weekday { font-family: var(--display); font-weight: 600; font-size: clamp(3rem, 14vw, 5rem); line-height: 1; color: var(--maroon); }
+.today-date .weekday { font-family: var(--display); font-weight: 500; font-size: clamp(3rem, 14vw, 5rem); line-height: 1; color: var(--maroon); }
 .today-date .date { color: var(--ink-soft); margin: 0.5rem 0 1.5rem; }
 .observance { border-left: 2px solid var(--sindoor); padding: 0.25rem 0 0.25rem 1rem; margin: 0.75rem 0; }
 .ref-list li { padding: 0.9rem 0; border-bottom: 1px dotted var(--rule); }
@@ -329,13 +333,13 @@ dialog.japa::backdrop { background: var(--paper); }
 .puja-steps { display: flex; justify-content: center; gap: 0.5rem; margin: 0 0 3rem; }
 .puja-steps button {
   width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: none; cursor: pointer;
-  font-family: var(--display); font-weight: 600; font-size: 1.15rem; color: var(--ink-soft);
+  font-family: var(--display); font-weight: 500; font-size: 1.15rem; color: var(--ink-soft);
 }
 .puja-steps button.done { border-color: var(--sindoor); color: var(--sindoor); }
 .puja-steps button[aria-current='step'] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
 .puja-step { text-align: center; min-height: 22rem; }
 .puja-step .count { font-family: var(--display); font-style: italic; color: var(--sindoor); font-size: 1.2rem; }
-.puja-step h2 { font-family: var(--display); font-weight: 600; font-size: clamp(2rem, 8vw, 3rem); line-height: 1.1; color: var(--maroon); margin: 0.5rem 0 2rem; text-wrap: balance; }
+.puja-step h2 { font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 8vw, 3rem); line-height: 1.1; color: var(--maroon); margin: 0.5rem 0 2rem; text-wrap: balance; }
 .puja-step .toc { text-align: left; }
 .puja-step .rule-quote { margin: 0 auto 1.5rem; max-width: 26rem; }
 .puja-step:not([hidden]) { animation: settle 0.5s ease both; }
@@ -365,7 +369,7 @@ dialog.japa::backdrop { background: var(--paper); }
 .lock .check input { width: 1.25rem; height: 1.25rem; accent-color: var(--maroon); }
 .lock .error { color: var(--sindoor); min-height: 1.7em; }
 .remedy { padding: 2rem 0; border-top: 1px solid var(--rule); }
-.remedy h2 { font-family: var(--display); font-weight: 600; font-size: 1.75rem; color: var(--maroon); margin-bottom: 0.5rem; }
+.remedy h2 { font-family: var(--display); font-weight: 500; font-size: 1.75rem; color: var(--maroon); margin-bottom: 0.5rem; }
 .remedy h3 { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 1.3rem; color: var(--sindoor); margin: 1rem 0 0.25rem; }
 .remedy li { padding-left: 1.25rem; position: relative; margin: 0.35rem 0; }
 .remedy li::before { content: ''; position: absolute; left: 0.1rem; top: 0.75em; width: 0.4rem; height: 0.4rem; background: var(--sindoor); transform: rotate(45deg); }
@@ -388,3 +392,63 @@ dialog.japa::backdrop { background: var(--paper); }
   .running-head, .foot-nav, .reader-bar, .rail, .resume { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* ---------- Montserrat and the Gujarati dress ---------- */
+
+[lang='sa'] { font-family: var(--deva); }
+.book-title { font-style: normal; font-weight: 500; font-size: 1rem; letter-spacing: 0.01em; }
+.head-nav a, .foot-nav a, .tool { font-weight: 500; font-size: 0.9rem; letter-spacing: 0.01em; }
+.foot-nav a { font-size: 0.85rem; }
+.btn { font-weight: 500; font-size: 0.9rem; letter-spacing: 0.02em; padding: 0.4rem 1.4rem; }
+.chapter-head h1, .today-date .weekday, .puja-step h2 { font-weight: 300; letter-spacing: -0.015em; }
+.chapter-head h1 { font-size: clamp(1.9rem, 7vw, 3rem); line-height: 1.15; }
+.chapter-head .step, .puja-step .count, .speaker, .results .from, .remedy h3, .japa-status { font-style: italic; font-weight: 400; font-size: 0.95rem; }
+.speaker { font-size: 1em; }
+h2.section, .contents-step h2, .remedy h2 { font-weight: 400; font-size: 1.3rem; letter-spacing: -0.005em; }
+.contents-step h2 .num { font-weight: 400; font-style: normal; font-size: 0.95rem; }
+.toc .extent, .ref-list .tally { font-style: normal; font-size: 0.85rem; }
+.reading { font-size: calc(1.1rem * var(--reader-scale)); line-height: 1.8; }
+.reading [lang='sa'], .mantra .deva { letter-spacing: 0; }
+.focus-mode .reading { font-size: calc(1.3rem * var(--reader-scale)); }
+.mantra .latin { font-size: calc(1.05rem * var(--reader-scale)); }
+.mantra .purpose { font-size: 0.92rem; }
+.reader-controls button { font-weight: 500; font-size: 0.85rem; }
+.reader-controls .where, .small, .colophon { font-size: 0.85rem; }
+.script-toggle .btn { font-size: 0.85rem; }
+.puja-steps button { font-weight: 400; font-size: 0.95rem; }
+.bead-button .count b { font-weight: 300; letter-spacing: -0.03em; }
+.awaiting-text strong { font-weight: 400; font-size: 1.3rem; }
+.japa-text { font-size: 1.1rem; }
+.rules ol li::before { font-style: normal; font-size: 1em; }
+
+.o-dot { fill: var(--gold); }
+.ornament { width: 11rem; height: 1.1rem; }
+
+/* Toran over the doorway */
+.toran { display: block; width: min(100%, 22rem); margin: 0 auto 1.75rem; overflow: hidden; }
+.toran.full { width: 100%; }
+.t-string { stroke: var(--maroon); stroke-width: 1.2; }
+.t-flower { fill: var(--gold); }
+.t-eye { fill: var(--sindoor); }
+.t-bud { fill: var(--sindoor); }
+.t-leaf { fill: var(--leaf); }
+.t-vein { stroke: var(--paper); stroke-width: 0.8; opacity: 0.7; }
+
+/* Title page: a red-bound chopda with a bandhani border. The cover keeps its colour in both themes. */
+.cover {
+  background-color: #8f1a1d;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='3.5' cy='3.5' r='1.9' fill='none' stroke='%23f8efd9' stroke-width='1.1'/%3E%3Ccircle cx='10.5' cy='10.5' r='1.9' fill='none' stroke='%23f8efd9' stroke-width='1.1'/%3E%3Ccircle cx='10.5' cy='3.5' r='0.7' fill='%23e3b24a'/%3E%3Ccircle cx='3.5' cy='10.5' r='0.7' fill='%23e3b24a'/%3E%3C/svg%3E");
+  padding: 21px;
+}
+.cover-inner {
+  background: #8f1a1d; border: 1px solid #e3b24a; outline: 1px solid #e3b24a; outline-offset: -6px;
+  padding: clamp(2.5rem, 9vw, 4.5rem) clamp(1.25rem, 6vw, 3rem); text-align: center; color: #f8efd9;
+}
+.cover h1 { font-weight: 300; font-size: clamp(2.2rem, 9.5vw, 4rem); line-height: 1.08; letter-spacing: -0.025em; color: #f8efd9; margin: 0 0 1rem; }
+.cover .sub { font-style: italic; font-size: 1rem; color: #f1d9a6; margin-bottom: 2rem; }
+.cover .imprint { margin: 2rem auto 0; font-size: 0.9rem; color: #f3e3c2; max-width: 26rem; }
+.cover .o-line { stroke: #e3b24a; } .cover .o-dot { fill: #e3b24a; } .cover .o-seed { fill: #f8efd9; }
+.cover .btn { background: #f8efd9; border-color: #f8efd9; color: #7a1418; margin-top: 2rem; }
+.cover .btn:hover { background: #e3b24a; border-color: #e3b24a; color: #3a0c0e; }
+.cover :focus-visible { outline-color: #f8efd9; }
+.toran-wrap .toran { width: 100%; margin-bottom: 0; }

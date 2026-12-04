@@ -1,12 +1,14 @@
 ---
-// The printer's flower used on title pages, chapter heads and the colophon.
+// A patola step-diamond: the woven motif of Patan, used as the book's printer's flower.
 const { wide = false } = Astro.props;
+const big = [[0, 1], [-1, 3], [-2, 5], [-1, 3], [0, 1]];
+const cells = (cx: number, rows: number[][], s: number) =>
+  rows.flatMap(([_, n], r) => Array.from({ length: n }, (_, i) => ({ x: cx + (i - (n - 1) / 2) * s - s / 2, y: 12 + (r - (rows.length - 1) / 2) * s - s / 2, mid: r === (rows.length - 1) / 2 && i === (n - 1) / 2 })));
+const small = [[0, 1], [0, 3], [0, 1]];
 ---
 <svg class:list={['ornament', { wide }]} viewBox="0 0 240 24" aria-hidden="true" focusable="false">
-  <line x1="0" y1="12" x2="88" y2="12" class="o-line" />
-  <line x1="152" y1="12" x2="240" y2="12" class="o-line" />
-  <circle cx="96" cy="12" r="2" class="o-dot" />
-  <circle cx="144" cy="12" r="2" class="o-dot" />
-  <path d="M120 2 L131 12 L120 22 L109 12 Z" class="o-frame" />
-  <path d="M120 7 L125.5 12 L120 17 L114.5 12 Z" class="o-seed" />
+  <line x1="0" y1="12" x2="78" y2="12" class="o-line" />
+  <line x1="162" y1="12" x2="240" y2="12" class="o-line" />
+  {cells(120, big, 4).map((c) => <rect x={c.x} y={c.y} width="3.4" height="3.4" class={c.mid ? 'o-seed' : 'o-dot'} />)}
+  {[92, 148].flatMap((cx) => cells(cx, small, 3)).map((c) => <rect x={c.x} y={c.y} width="2.5" height="2.5" class={c.mid ? 'o-seed' : 'o-dot'} />)}
 </svg>

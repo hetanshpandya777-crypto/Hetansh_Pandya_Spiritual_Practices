@@ -1,19 +1,22 @@
 ---
 import Book from '../layouts/Book.astro';
 import Ornament from '../components/Ornament.astro';
+import Toran from '../components/Toran.astro';
 import { STEPS, texts, mantras, href, textUrl } from '../lib/content';
 const roman = ['i', 'ii', 'iii', 'iv', 'v', 'vi'];
 const extent = (t: (typeof texts)[number]) => (t.pending ? 'Text to be added' : t.count ? `${t.count} ${t.unit}` : '');
 ---
 <Book section="contents">
   <div class="page wide">
-    <section class="title-page frame" aria-labelledby="book">
-      <Ornament />
-      <h1 id="book">Spiritual Practices</h1>
-      <p class="sub">A manual of daily worship</p>
-      <Ornament wide />
-      <p class="imprint">Mantras, stotras and the order of puja, kept as they were written down.</p>
-      <p style="margin-top:2rem"><a class="btn solid" href={href('/puja/')}>Begin today's puja</a></p>
+    <div class="toran-wrap"><Toran /></div>
+    <section class="cover" aria-labelledby="book">
+      <div class="cover-inner">
+        <h1 id="book">Spiritual Practices</h1>
+        <p class="sub">A manual of daily worship</p>
+        <Ornament wide />
+        <p class="imprint">Mantras, stotras and the order of puja, kept as they were written down.</p>
+        <a class="btn" href={href('/puja/')}>Begin today's puja</a>
+      </div>
     </section>
 
     <section class="contents" aria-labelledby="contents-h">
@@ -46,7 +49,7 @@ const extent = (t: (typeof texts)[number]) => (t.pending ? 'Text to be added' : 
 
     <footer class="colophon">
       <Ornament />
-      <p>Set in Tiro Devanagari Sanskrit and Cormorant Garamond.<br />Works without a connection once opened.</p>
+      <p>Set in Montserrat and Tiro Devanagari Sanskrit.<br />Works without a connection once opened.</p>
     </footer>
   </div>
 </Book>

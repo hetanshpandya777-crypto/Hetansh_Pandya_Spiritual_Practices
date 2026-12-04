@@ -1,5 +1,6 @@
 ---
 import Book from '../../layouts/Book.astro';
+import Toran from '../../components/Toran.astro';
 import Ornament from '../../components/Ornament.astro';
 import Lines from '../../components/Lines.astro';
 import { texts, STEPS, href } from '../../lib/content';
@@ -13,6 +14,7 @@ const unitOne = t.unit === 'shlokas' ? 'Shloka' : t.unit === 'names' ? 'Name' : 
 <Book title={t.title}>
   <article class="page text" data-slug={t.slug} data-unit={unitOne} data-total={t.count}>
     <header class="chapter-head">
+      <Toran />
       <p class="step">{step.label}</p>
       <h1>{t.title}</h1>
       <Ornament />
