@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource/montserrat": "^5.3.0",
+    "@fontsource/noto-serif-gujarati": "^5.3.0",
     "@fontsource/tiro-devanagari-sanskrit": "^5.0.0",
     "astro": "^5.0.0"
   }

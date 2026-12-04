@@ -3,53 +3,86 @@ import Book from '../layouts/Book.astro';
 import Ornament from '../components/Ornament.astro';
 import Toran from '../components/Toran.astro';
 import { STEPS, texts, mantras, href, textUrl } from '../lib/content';
-const roman = ['i', 'ii', 'iii', 'iv', 'v', 'vi'];
+const guj = ['૧', '૨', '૩', '૪', '૫', '૬'];
+// The cover medallion is a bandhani roundel whose rings are the mala's own counts: 108, 54 and 27.
+const ring = (n: number, radius: number, r: number, cls: string, start: number, step: number) => ({
+  dots: Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const meru = cls === 'knot' && n === 108 && i === 0;
+    return { x: +(radius * Math.cos(a)).toFixed(2), y: +(radius * Math.sin(a)).toFixed(2), r: meru ? r * 1.9 : r, cls: meru ? 'knot meru' : cls, delay: Math.round(start + i * step) };
+  }),
+});
+const rings = [
+  ring(108, 192, 2.5, 'knot', 200, 9),
+  ring(108, 192, 0.8, 'seed', 260, 9),
+  ring(54, 176, 2.1, 'knot', 500, 14),
+  ring(27, 159, 2.9, 'knot gold', 800, 22),
+  ring(27, 159, 1, 'seed', 860, 22),
+  ring(72, 143, 1, 'seed', 1100, 6),
+];
 const extent = (t: (typeof texts)[number]) => (t.pending ? 'Text to be added' : t.count ? `${t.count} ${t.unit}` : '');
 ---
-<Book section="contents">
-  <div class="page wide">
-    <div class="toran-wrap"><Toran /></div>
-    <section class="cover" aria-labelledby="book">
-      <div class="cover-inner">
-        <h1 id="book">Spiritual Practices</h1>
+<Book section="contents" bare>
+  <section class="hero" aria-labelledby="book">
+    <Toran id="toran-hero" />
+    <div class="medallion">
+      <svg viewBox="-200 -200 400 400" aria-hidden="true" focusable="false">
+        {rings.map((ring) => ring.dots.map((d) => (
+          <circle cx={d.x} cy={d.y} r={d.r} class={d.cls} style={`--d:${d.delay}ms`} />
+        )))}
+      </svg>
+      <div class="hero-text">
+        <h1 id="book">Spiritual<br />Practices</h1>
         <p class="sub">A manual of daily worship</p>
-        <Ornament wide />
-        <p class="imprint">Mantras, stotras and the order of puja, kept as they were written down.</p>
         <a class="btn" href={href('/puja/')}>Begin today's puja</a>
       </div>
-    </section>
+    </div>
+    <p class="imprint">Mantras, stotras and the order of puja, kept as they were written down.</p>
+    <a class="cue" href="#contents-h">Contents</a>
+  </section>
 
-    <section class="contents" aria-labelledby="contents-h">
-      <h2 id="contents-h" class="section" style="text-align:center;margin-top:0">Contents, in the order of puja</h2>
+  <div class="home-body">
+    <section class="contents page wide" aria-labelledby="contents-h">
+      <header class="contents-head">
+        <Ornament />
+        <h2 id="contents-h">Contents, in the order of puja</h2>
+      </header>
       {STEPS.map((s, i) => (
         <div class="contents-step">
-          <h2><span class="num">{roman[i]}.</span> {s.label}</h2>
-          {s.key === 'lamp' && <p class="plain-step">Dhoop or deepam.</p>}
-          {s.key === 'mantras' && (
-            <ul class="toc"><li><a href={href('/mantras/')}><span class="name">Daily Mantras to Chant</span><span class="extent">{mantras.length} mantras</span></a></li></ul>
-          )}
-          {texts.some((t) => t.step === s.key) && (
-            <ul class="toc">
-              {texts.filter((t) => t.step === s.key).map((t) => (
-                <li class:list={[{ awaiting: t.pending }]}><a href={textUrl(t.slug)}><span class="name">{t.title}</span><span class="extent">{extent(t)}</span></a></li>
-              ))}
-            </ul>
-          )}
+          <div class="step-mark">
+            <span class="guj" aria-hidden="true">{guj[i]}</span>
+            <h3><span class="vh">Step {i + 1}: </span>{s.label}</h3>
+          </div>
+          <div class="step-list">
+            {s.key === 'lamp' && <p class="plain-step">Dhoop or deepam.</p>}
+            {s.key === 'mantras' && (
+              <ul class="toc"><li><a href={href('/mantras/')}><span class="name">Daily Mantras to Chant</span><span class="extent">{mantras.length} mantras</span></a></li></ul>
+            )}
+            {texts.some((t) => t.step === s.key) && (
+              <ul class="toc">
+                {texts.filter((t) => t.step === s.key).map((t) => (
+                  <li class:list={[{ awaiting: t.pending }]}><a href={textUrl(t.slug)}><span class="name">{t.title}</span><span class="extent">{extent(t)}</span></a></li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       ))}
       <div class="contents-step">
-        <h2>Also in this book</h2>
-        <ul class="toc">
-          <li><a href={href('/rules/')}><span class="name">Misc</span><span class="extent">Rules of practice</span></a></li>
-          <li><a href={href('/consultation/')}><span class="name">Consultation</span><span class="extent">Locked</span></a></li>
-          <li><a href={href('/today/')}><span class="name">Today</span><span class="extent">Weekday and tithi reference</span></a></li>
-        </ul>
+        <div class="step-mark"><h3>Also in this book</h3></div>
+        <div class="step-list">
+          <ul class="toc">
+            <li><a href={href('/rules/')}><span class="name">Misc</span><span class="extent">Rules of practice</span></a></li>
+            <li><a href={href('/consultation/')}><span class="name">Consultation</span><span class="extent">Locked</span></a></li>
+            <li><a href={href('/today/')}><span class="name">Today</span><span class="extent">Weekday and tithi reference</span></a></li>
+          </ul>
+        </div>
       </div>
     </section>
-
-    <footer class="colophon">
-      <Ornament />
-      <p>Set in Montserrat and Tiro Devanagari Sanskrit.<br />Works without a connection once opened.</p>
-    </footer>
   </div>
+
+  <footer class="endpaper">
+    <Ornament />
+    <p>Set in Montserrat and Tiro Devanagari Sanskrit.<br />Works without a connection once opened.</p>
+  </footer>
 </Book>

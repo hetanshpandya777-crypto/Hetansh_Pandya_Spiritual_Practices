@@ -7,7 +7,7 @@ const extent = (t: (typeof texts)[number]) => (t.pending ? 'Text to be added' : 
 <Book title="Puja" section="puja">
   <div class="page" id="puja">
     <ol class="puja-steps" aria-label="Steps of the puja">
-      {STEPS.map((s, i) => <li><button type="button" data-go={i} aria-label={`Step ${i + 1}: ${s.label}`}>{i + 1}</button></li>)}
+      {STEPS.map((s, i) => <li><button type="button" data-go={i} aria-label={`Step ${i + 1}: ${s.label}`}><span class="guj" aria-hidden="true">{['૧', '૨', '૩', '૪', '૫', '૬'][i]}</span></button></li>)}
     </ol>
 
     {STEPS.map((s, i) => (

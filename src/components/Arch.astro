@@ -1,0 +1,26 @@
+---
+// The cusped arch of a gokh, the wall niche where a Gujarati house keeps its lamp.
+// Each text opens inside one.
+const half = 'M0.5,120 L0.5,92 C0.5,78 12,70 26,71 C24,54 42,43 60,46 C60,30 82,20 102,25 C108,11 134,5 154,12 C166,3 188,1 200,8';
+const mirror = half.replace(/^M/, '').split(/(?=[LC])/).map((s) => s);
+// Build the right half by reflecting every x about 200 and walking the left half backwards.
+const pts = [...half.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [400 - Number(m[1]), Number(m[2])]);
+const rev = pts.reverse();
+// rev[0] is the apex (200,8); the cubic segments reverse cleanly because control points swap order.
+let right = '';
+for (let i = 1; i + 2 < rev.length - 1; i += 3) right += ` C${rev[i][0]},${rev[i][1]} ${rev[i + 1][0]},${rev[i + 1][1]} ${rev[i + 2][0]},${rev[i + 2][1]}`;
+right += ` L${rev[rev.length - 1][0]},${rev[rev.length - 1][1]}`;
+void mirror;
+const d = half + right;
+---
+<div class="arch" aria-hidden="true">
+  <svg class="arch-line" viewBox="0 0 400 120" preserveAspectRatio="none" focusable="false">
+    <path d={d} vector-effect="non-scaling-stroke" />
+    <path d={d} vector-effect="non-scaling-stroke" transform="translate(200 124) scale(0.955 0.93) translate(-200 -120)" class="inner" />
+  </svg>
+  <svg class="arch-flame" viewBox="0 0 40 56" focusable="false">
+    <ellipse class="glow" cx="20" cy="24" rx="15" ry="20" />
+    <path class="flame" d="M20 6 C26 18 28 25 20 36 C12 25 14 18 20 6 Z" />
+    <path class="bowl" d="M4 40 H36 C34 49 28 53 20 53 C12 53 6 49 4 40 Z" />
+  </svg>
+</div>

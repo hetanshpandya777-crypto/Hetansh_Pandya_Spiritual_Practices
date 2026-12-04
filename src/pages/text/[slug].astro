@@ -1,6 +1,6 @@
 ---
 import Book from '../../layouts/Book.astro';
-import Toran from '../../components/Toran.astro';
+import Arch from '../../components/Arch.astro';
 import Ornament from '../../components/Ornament.astro';
 import Lines from '../../components/Lines.astro';
 import { texts, STEPS, href } from '../../lib/content';
@@ -13,8 +13,8 @@ const unitOne = t.unit === 'shlokas' ? 'Shloka' : t.unit === 'names' ? 'Name' : 
 ---
 <Book title={t.title}>
   <article class="page text" data-slug={t.slug} data-unit={unitOne} data-total={t.count}>
-    <header class="chapter-head">
-      <Toran />
+    <header class="chapter-head niche">
+      <Arch />
       <p class="step">{step.label}</p>
       <h1>{t.title}</h1>
       <Ornament />
@@ -89,6 +89,7 @@ const unitOne = t.unit === 'shlokas' ? 'Shloka' : t.unit === 'names' ? 'Name' : 
       const show = (i: number, save = true) => {
         at = Math.max(0, Math.min(stops.length - 1, i));
         const u = stops[at];
+        stops.forEach((x) => x.classList.toggle('here', x === u));
         where.textContent = label(u);
         progress.style.width = `${((at + 1) / stops.length) * 100}%`;
         const n = Number(u.dataset.n) || 0;
