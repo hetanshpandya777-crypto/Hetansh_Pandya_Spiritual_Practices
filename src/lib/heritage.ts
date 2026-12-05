@@ -22,7 +22,7 @@ export const groups: Group[] = [
       {
         id: 'khadi', gu: 'ખાદી', en: 'Khadi', place: 'Sabarmati Ashram, Ahmedabad, 1917–18',
         text: 'Cotton spun and woven by hand. The first piece was woven at the Sabarmati Ashram, and Gandhi made khadi and the charkha the signs of self-reliance.',
-        inBook: 'The ground of every page is drawn as undyed handspun cotton.',
+        inBook: 'The daylight version of every page is drawn as undyed handspun cotton.',
         sources: [
           { label: 'Wikipedia: Khadi', url: 'https://en.wikipedia.org/wiki/Khadi' },
           { label: 'Gandhiji on Khadi, mkgandhi.org', url: 'https://www.mkgandhi.org/ebks/gandhijionkhadi.pdf' },
@@ -31,7 +31,7 @@ export const groups: Group[] = [
       {
         id: 'ajrakh', gu: 'અજરખ', en: 'Ajrakh', place: 'Dhamadka and Ajrakhpur, Kutch',
         text: 'Cotton printed on both faces with carved blocks, through many rounds of resist and dye, by Khatri families. Its printers say indigo blue and madder red, used together, became the colours of their region.',
-        inBook: 'The palette: indigo for the cover and the pre-dawn theme, madder for every rule and numeral.',
+        inBook: 'The palette: indigo for every page, with its faint star lattice, and madder for every rule and numeral.',
         sources: [
           { label: 'Khamir: The Art of Ajrakh', url: 'https://exhibitions-khamir.org/ajrakh/art-of-ajrakh' },
           { label: 'Office of the Development Commissioner (Handicrafts): Kutch Ajrakh', url: 'https://handicrafts.nic.in/crafts/All_Crafts/Craft_Categories/Textile/Hand_Block_Printing/Kutch_Ajrakh/KutchAjrakhwebpage.html' },

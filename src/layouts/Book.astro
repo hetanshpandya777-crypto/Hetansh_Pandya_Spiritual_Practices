@@ -11,8 +11,8 @@ import '../styles/book.css';
 import Outline from '../components/Outline.astro';
 import { href } from '../lib/content';
 
-interface Props { title?: string; section?: 'contents' | 'today' | 'puja' | 'mantras' | 'search' | ''; description?: string; bare?: boolean }
-const { title, section = '', description = 'A manual of daily worship: mantras, stotras and the order of puja.', bare = false } = Astro.props;
+interface Props { title?: string; section?: 'contents' | 'today' | 'puja' | 'mantras' | 'search' | ''; description?: string; bare?: boolean; reader?: boolean }
+const { title, section = '', description = 'A manual of daily worship: mantras, stotras and the order of puja.', bare = false, reader = false } = Astro.props;
 const fullTitle = title ? `${title} · Spiritual Practices` : 'Spiritual Practices';
 // Every label is set in Gujarati first, with the English beneath it.
 // The English carries the accessible name; the Gujarati is hidden from screen readers so nothing is read twice.
@@ -34,7 +34,7 @@ const nav = [
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="book" />
-    <meta name="theme-color" content="#f4ead2" />
+    <meta name="theme-color" content="#1a2244" />
     <link rel="manifest" href={href('/manifest.webmanifest')} />
     <link rel="icon" href={href('/icon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={href('/icon-192.png')} />
@@ -44,14 +44,15 @@ const nav = [
     <script is:inline>
       (function () {
         var t = null, s = null;
-        try { t = localStorage.getItem('sp:theme'); s = localStorage.getItem('sp:size'); } catch (e) {}
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'predawn' : 'day';
+        // The book is indigo unless the reader has chosen the daylight (khadi) version.
+        try { t = localStorage.getItem('sp:look'); s = localStorage.getItem('sp:size'); } catch (e) {}
+        if (t !== 'day') t = 'predawn';
         document.documentElement.dataset.theme = t;
         if (s) document.documentElement.style.setProperty('--reader-scale', s);
       })();
     </script>
   </head>
-  <body class:list={[{ bare }]}>
+  <body class:list={[{ bare, 'has-reader': reader }]}>
     <a class="skip" href="#main">Skip to the text</a>
     <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
@@ -132,14 +133,22 @@ const nav = [
           b.setAttribute('aria-pressed', String(dark));
           b.setAttribute('aria-label', dark ? 'Switch to the daylight theme' : 'Switch to the pre-dawn theme');
         }
-        meta.content = dark ? '#17100c' : '#f4ead2';
+        meta.content = dark ? '#1a2244' : '#f3ecdc';
       };
       for (const b of toggles) b.addEventListener('click', () => {
         root.dataset.theme = root.dataset.theme === 'predawn' ? 'day' : 'predawn';
-        try { localStorage.setItem('sp:theme', root.dataset.theme!); } catch {}
+        try { localStorage.setItem('sp:look', root.dataset.theme!); } catch {}
         paint();
       });
       paint();
+      // On phones the head bar steps aside while reading down and returns on the way back up.
+      let lastY = scrollY;
+      addEventListener('scroll', () => {
+        const y = scrollY, dy = y - lastY;
+        if (Math.abs(dy) < 6) return;
+        document.body.classList.toggle('head-away', dy > 0 && y > 96);
+        lastY = y;
+      }, { passive: true });
       // Keep the current chapter in the middle of the outline. The outline scrolls on its own,
       // so this moves only the outline and never the page.
       const outline = document.querySelector<HTMLElement>('.outline');

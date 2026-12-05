@@ -74,8 +74,8 @@
   /* The page. */
   --measure: 46rem;
   --pad: var(--s2);
-  --gutter: 2rem;
-  --gap: var(--s2);
+  --gutter: 1.875rem;
+  --gap: 0.75rem;
   --col: calc(var(--gutter) + var(--gap));
   --side-w: 17.5rem;
   --head-h: 4rem;
@@ -85,23 +85,25 @@
 }
 @media (min-width: 48rem) { :root { --pad: var(--s4); --gutter: 3.5rem; --gap: var(--s3); } }
 
-:root[data-theme='predawn'] {
-  --paper: #141a2e;        /* indigo before dawn */
-  --paper-deep: #1b2340;
-  --folio: #1e2645;
-  --ink: #ebe3d0;
-  --ink-soft: #b3ab98;
-  --sindoor: #e5835f;
-  --maroon: #f0c88c;
-  --indigo: #b9c4f0;
+/* The book is indigo, the night of the cover carried through every page, with ajrakh's star
+   lattice laid faintly over it. The daylight version (khadi) is one tap away. */
+:root:not([data-theme='day']) {
+  --paper: #1a2244;
+  --paper-deep: #232d57;
+  --folio: #232c52;
+  --ink: #ede5d2;
+  --ink-soft: #b9b2a1;
+  --sindoor: #ef9169;
+  --maroon: #f1c98d;
+  --indigo: #c5cff7;
   --gold: #e2ad48;
-  --rule: #39416a;
-  --fill: #8c2a1a;
-  --on-fill: #f3ecdc;
-  --band: #b8452c;
-  --cloth: #0f1428;
-  --khadi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .7' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .82 0 0 0 0 .75 0 0 0 .14 -.065'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23w)'/%3E%3C/svg%3E");
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .88 0 0 0 0 .8 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  --rule: #3e497c;
+  --fill: #9a2f1c;
+  --on-fill: #f6efde;
+  --band: #c04a2e;
+  --cloth: #1c2547;
+  --khadi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='%23f3ecdc' stroke-opacity='.042'%3E%3Crect x='15' y='15' width='14' height='14'/%3E%3Crect x='15' y='15' width='14' height='14' transform='rotate(45 22 22)'/%3E%3Cpath d='M0 22h7M37 22h7M22 0v7M22 37v7'/%3E%3C/g%3E%3Ccircle cx='22' cy='22' r='1.8' fill='%23c04a2e' fill-opacity='.28'/%3E%3Cg fill='%23f3ecdc' fill-opacity='.07'%3E%3Ccircle r='1.4'/%3E%3Ccircle cx='44' r='1.4'/%3E%3Ccircle cy='44' r='1.4'/%3E%3Ccircle cx='44' cy='44' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .88 0 0 0 0 .8 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
@@ -165,8 +167,9 @@ main:focus { outline: none; }
   display: flex; align-items: center; gap: var(--s3);
   padding: 0 var(--pad) var(--selvedge-h);
   background: var(--selvedge) repeat-x left bottom / var(--selvedge-w) var(--selvedge-h), var(--paper);
-  transition: background-color 0.6s ease;
+  transition: background-color 0.6s ease, transform 0.3s ease;
 }
+.head-away .running-head:not(:focus-within) { transform: translateY(-100%); }
 /* Every label is set twice: Gujarati first, English beneath it. */
 .book-title, .head-nav a, .foot-nav a, .tool {
   display: inline-flex; flex-direction: column; justify-content: center; gap: 0.1rem;
@@ -237,6 +240,7 @@ a.o-head:hover, .o-head[aria-current] { color: var(--sindoor); }
 
 main { --page-top: var(--s4); --page-bottom: var(--s12); display: flex; flex-direction: column; min-height: calc(100dvh - var(--head-h) - var(--foot-h)); padding: var(--page-top) var(--pad) var(--page-bottom); }
 @media (min-width: 48rem) { main { --page-top: var(--s6); } }
+@media (max-width: 47.99rem) { main { --page-top: var(--s3); } }
 body.bare main { display: block; padding: 0; }
 .home-body { --page-top: 0px; --page-bottom: var(--s12); padding: 0 var(--pad) var(--page-bottom); }
 .wrap { max-width: calc(var(--measure) + 2 * var(--pad)); margin-inline: auto; padding-inline: var(--pad); }
@@ -262,6 +266,7 @@ body.bare main { display: block; padding: 0; }
 /* Page head: where you are, which step, which text, how much of it. */
 .page-head { padding-bottom: var(--s3); margin-bottom: var(--s4); border-bottom: 2px solid var(--ink); }
 .crumbs { margin-bottom: var(--s3); }
+@media (max-width: 47.99rem) { .page-head { padding-bottom: var(--s2); margin-bottom: var(--s3); } .crumbs { margin-bottom: var(--s2); } }
 .crumbs ol { display: flex; flex-wrap: wrap; gap: 0 var(--s1); font-size: 0.75rem; color: var(--ink-soft); }
 .crumbs li + li::before { content: '/'; margin-right: var(--s1); color: var(--rule); }
 .crumbs a { color: var(--ink-soft); text-decoration: none; }
@@ -289,6 +294,7 @@ body.bare main { display: block; padding: 0; }
 
 /* Section head: Gujarati heading, English beneath, a count at the right, a rule across. */
 .sec { margin-top: var(--s8); }
+@media (max-width: 47.99rem) { .sec { margin-top: var(--s6); } }
 .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s2); padding-bottom: var(--s2); margin-bottom: var(--s2); border-bottom: 1px solid var(--ink); }
 .sec-head h2 { display: grid; gap: 0.1rem; }
 .sec-head h2 .gu { font-weight: 300; font-size: 1.75rem; line-height: 1.35; color: var(--maroon); }
@@ -297,8 +303,10 @@ body.bare main { display: block; padding: 0; }
 
 /* Cells: boxes framed by the gharchola's double rule. */
 .cells { display: grid; gap: 5px; padding: 5px; border: 1px solid var(--rule); }
-@media (min-width: 30rem) { .cells.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 40rem) { .cells.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 22rem) { .cells.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 22rem) { .cells.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cells.three > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 40rem) { .cells.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cells.three > :last-child { grid-column: auto; } }
+@media (max-width: 39.99rem) { .cell { padding: 0.75rem var(--s2); } }
 .cell { display: grid; align-content: start; gap: 0.15rem; min-width: 0; padding: var(--s2); border: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
 a.cell:hover { background: var(--paper-deep); color: var(--ink); }
 .cell .k { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.05em; color: var(--ink-soft); }
@@ -421,6 +429,15 @@ a.cell:hover { background: var(--paper-deep); color: var(--ink); }
 .g-flame { transform-box: fill-box; transform-origin: 50% 90%; animation: flicker 3.2s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: 0.86; } 30% { opacity: 1; } 55% { opacity: 0.92; } 78% { opacity: 1; } }
 .cover-lamp { width: clamp(8rem, 34vw, 17rem); height: auto; margin-block: calc(-1 * var(--s3)); }
+@media (max-width: 47.99rem) {
+  .titleblock { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; padding-block: 0 var(--s6); text-align: center; }
+  .cover-lamp { order: -1; width: min(64vw, 15rem); margin: calc(-1 * var(--s4)) 0 calc(-1 * var(--s2)); }
+  .tb-text { width: 100%; }
+  .gu-title { font-size: clamp(2rem, 10vw, 2.75rem); }
+  .titleblock .sub { justify-items: center; }
+  .actions .btn { width: 100%; max-width: 20rem; min-height: 48px; }
+  .jambs { padding-top: var(--s1); }
+}
 
 /* Tied dots on the cover are stitched mirrors: a ring of running stitch around a disc of glass. */
 .knot { fill: none; stroke: var(--cloth-ivory); stroke-width: 1.3; stroke-dasharray: 1.3 1.5; }
@@ -461,14 +478,20 @@ a.cell:hover { background: var(--paper-deep); color: var(--ink); }
 
 /* ---------- The text itself ---------- */
 
-.in-text { margin-bottom: var(--s4); padding-left: var(--col); font-size: 0.8125rem; }
-.in-text .k { display: block; margin-bottom: 0.25rem; }
-.in-text ol { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); }
-.in-text a { color: var(--ink); text-decoration-style: dotted; }
+.in-text { margin-bottom: var(--s4); font-size: 0.8125rem; }
+.in-text summary { display: flex; align-items: center; gap: var(--s1); min-height: 44px; margin-left: var(--col); list-style: none; cursor: pointer; }
+.in-text summary::-webkit-details-marker { display: none; }
+.in-text summary .n { color: var(--ink); }
+.in-text summary::after { content: ''; width: 7px; height: 7px; margin-left: 0.25rem; border-right: 1.5px solid var(--sindoor); border-bottom: 1.5px solid var(--sindoor); transform: translateY(-2px) rotate(45deg); transition: transform 0.2s ease; }
+.in-text[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.in-text ol { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); margin-left: var(--col); padding-bottom: var(--s1); }
+.in-text a { display: inline-block; padding-block: 0.2rem; color: var(--ink); text-decoration-style: dotted; }
 .in-text a:hover { color: var(--sindoor); }
 @media (min-width: 48rem) {
-  .in-text { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); column-gap: var(--gap); align-items: baseline; padding-left: 0; }
-  .in-text .k { margin: 0; text-align: right; }
+  .in-text { position: relative; }
+  .in-text summary { position: absolute; left: 0; top: 0; width: var(--gutter); min-height: 0; margin: 0; justify-content: flex-end; line-height: 2; pointer-events: none; }
+  .in-text summary .n, .in-text summary::after { display: none; }
+  .in-text a { padding-block: 0; line-height: 1.9; }
 }
 
 .reading { font-size: calc(1.0625rem * var(--reader-scale)); line-height: 1.85; }
@@ -515,18 +538,28 @@ a.cell:hover { background: var(--paper-deep); color: var(--ink); }
 .reader-progress i { display: block; height: 100%; width: 0; background: var(--sindoor); transition: width 0.3s ease; }
 .reader-controls { display: flex; align-items: center; gap: 0.25rem; max-width: calc(var(--measure) + 2 * var(--pad)); margin: 0 auto; padding: 0 calc(var(--pad) - 0.6rem) 0 calc(var(--pad) + var(--col)); }
 .reader-controls .where { flex: 1; font-size: 0.8125rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.reader-controls button { min-width: 44px; min-height: 44px; padding: 0 0.6rem; background: none; border: 0; cursor: pointer; font-weight: 500; font-size: 0.8125rem; color: var(--ink); }
+.reader-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; min-width: 44px; min-height: 44px; padding: 0 0.6rem; background: none; border: 0; cursor: pointer; font-weight: 500; font-size: 0.8125rem; color: var(--ink); white-space: nowrap; }
+.reader-controls .arrow { font-size: 1.35rem; line-height: 1; color: var(--sindoor); }
 .reader-controls button:hover { color: var(--sindoor); }
 .reader-controls button[aria-pressed='true'] { color: var(--sindoor); box-shadow: inset 0 -2px 0 var(--sindoor); }
 .reader-controls button:disabled { opacity: 0.35; cursor: default; }
 .reader-controls #prev { margin-left: -0.6rem; }
 .has-reader main { --page-bottom: 8rem; }
-@media (max-width: 35.99rem) {
-  .reader-controls { flex-wrap: wrap; justify-content: space-between; padding-inline: var(--s1); }
-  .reader-controls .where { flex: 0 0 100%; order: -1; text-align: center; padding: 0.4rem 0 0; }
+@media (max-width: 47.99rem) {
+  /* On a phone the text needs the screen: the reading bar is the only bar at the foot. */
+  body.has-reader { --foot-h: 0rem; }
+  .has-reader .foot-nav { display: none; }
+  .reader-controls { gap: 0; padding: 0 var(--s1) env(safe-area-inset-bottom); }
+  .reader-controls .where { padding-left: 0.35rem; font-size: 0.78rem; }
+  .reader-controls button { min-width: 40px; padding: 0 0.45rem; font-size: 0.78rem; }
+  .reader-controls .lbl { display: none; }
   .reader-controls #prev { margin-left: 0; }
-  .has-reader main { --page-bottom: 10rem; }
+  .has-reader main { --page-bottom: 6rem; }
 }
+@media (max-width: 22.49rem) { .focus-mode #smaller, .focus-mode #larger { display: none; } }
+
+/* On the indigo book the leaf is the one light thing: undyed paper, dark ink, red margins. */
+:root:not([data-theme='day']) .focus-mode .reading { --ink: #24201b; --folio: #efe3c4; --band: #a0301e; --sindoor: #a0301e; --rule: #c9b98f; --paper: #efe3c4; color: #24201b; }
 
 /* One verse at a time: a pothi leaf.
    Gujarati manuscripts are wide leaves with red-filled ruled margins and red discs

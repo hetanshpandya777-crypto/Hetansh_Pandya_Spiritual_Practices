@@ -16,7 +16,7 @@ const numbered = t.blocks.filter((b) => b.kind === 'verse' && b.n);
 const rail = t.unit !== 'names' && numbered.length >= 16;
 const unitOne = t.unit === 'shlokas' ? 'Shloka' : t.unit === 'names' ? 'Name' : 'Verse';
 ---
-<Book title={t.title}>
+<Book title={t.title} reader={!t.pending}>
   <article class="page text" data-slug={t.slug} data-title={t.title} data-unit={unitOne} data-total={t.count}>
     <PageHead
       crumbs={[{ label: `Step ${part + 1}: ${step.short}`, url: `${href('/puja/')}#step-${part + 1}` }]}
@@ -25,10 +25,13 @@ const unitOne = t.unit === 'shlokas' ? 'Shloka' : t.unit === 'names' ? 'Name' : 
     />
 
     {sections.length > 1 && (
-      <nav class="in-text" aria-label="Sections of this text">
-        <span class="k" aria-hidden="true">Go to</span>
-        <ol>{sections.map((h) => h.kind === 'heading' && <li><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
-      </nav>
+      <details class="in-text" id="in-text">
+        <summary><span class="k">Go to</span><span class="n">{sections.length} sections</span></summary>
+        <nav aria-label="Sections of this text">
+          <ol>{sections.map((h) => h.kind === 'heading' && <li><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      </details>
+      <script is:inline>if (matchMedia('(min-width: 48rem)').matches) document.getElementById('in-text').open = true;</script>
     )}
 
     {!t.pending && <p class="resume" hidden><button class="btn" type="button" id="resume"></button></p>}
@@ -65,12 +68,12 @@ const unitOne = t.unit === 'shlokas' ? 'Shloka' : t.unit === 'names' ? 'Name' : 
     <div class="reader-bar" id="reader-bar">
       <div class="reader-progress" aria-hidden="true"><i id="progress"></i></div>
       <div class="reader-controls">
-        <button type="button" id="prev" aria-label="Previous" hidden>Back</button>
+        <button type="button" id="prev" aria-label="Previous" hidden><span class="arrow" aria-hidden="true">‹</span><span class="lbl">Back</span></button>
         <span class="where" id="where" aria-live="polite"></span>
         <button type="button" id="smaller" aria-label="Smaller text">A−</button>
         <button type="button" id="larger" aria-label="Larger text">A+</button>
         <button type="button" id="mode" aria-pressed="false">One at a time</button>
-        <button type="button" id="next" aria-label="Next" hidden>Next</button>
+        <button type="button" id="next" aria-label="Next" hidden><span class="lbl">Next</span><span class="arrow" aria-hidden="true">›</span></button>
       </div>
     </div>
   )}

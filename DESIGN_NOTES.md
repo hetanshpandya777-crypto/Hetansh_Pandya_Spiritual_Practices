@@ -4,7 +4,7 @@ The book is dressed in the crafts, buildings and customs of Gujarat. Each motif 
 
 ## The idea
 
-Quiet pages and one bright thing. Every page is undyed khadi, ruled like a chopda. Colour comes only from the two dyes Kutch prints with, indigo and madder. The only light on the cover is a garbo, the pierced clay pot with a lamp inside that Garba circles at Navratri.
+Quiet pages and one bright thing. The book is indigo, the night of the cover carried through every page, with ajrakh's star lattice laid faintly over it. Colour comes only from the two dyes Kutch prints with, indigo and madder, and the only light is a garbo, the pierced clay pot with a lamp inside that Garba circles at Navratri. When a text is read one verse at a time, the verse sits on a light pothi leaf, the one pale thing on the page. A daylight version, undyed khadi ruled like a chopda, is one tap away.
 
 ## Motifs
 
@@ -28,16 +28,25 @@ Quiet pages and one bright thing. Every page is undyed khadi, ruled like a chopd
 
 ## Palette
 
-| Name | Light | Pre-dawn | Use |
+| Name | Indigo (default) | Daylight | Use |
 |---|---|---|---|
-| Khadi | `#f3ecdc` | `#141a2e` (indigo) | page ground |
-| Kaat (iron black) | `#24201b` | `#ebe3d0` | text |
-| Madder | `#a0301e` | `#e5835f` | rules, numerals, margin line |
-| Indigo | `#1c2547` cover, `#27356c` links | `#0f1428` cover | the cover, the japa counter, the pre-dawn theme |
-| Turmeric gold | `#e2ad48` on indigo | same | light: the lamp, the zari lines |
+| Ground | `#1a2244` with a faint ajrakh lattice | `#f3ecdc` khadi | page ground |
+| Text | `#ede5d2` khadi | `#24201b` iron black | text |
+| Madder | `#ef9169` | `#a0301e` | rules, numerals, margin line |
+| Headings | `#f1c98d` turmeric light | `#7a2416` deep madder | titles |
+| Cover | `#1c2547` | same | the cover, the japa counter, the farewell |
+| Turmeric gold | `#e2ad48` | same | light: the lamp, the zari lines |
 | Carnelian | `#c9592f` | same | counted japa beads |
 
-All text meets WCAG AA; the lowest pair (muted text on the deeper paper) is 5.9:1.
+All text meets WCAG AA; the lowest pair is 5.6:1.
+
+## On a phone
+
+- The cover puts the lamp first, with the title centred beneath it.
+- The head bar steps aside while reading down and returns on the way up.
+- On a text page the reading bar is the only bar at the foot: one row, with arrows when reading one verse at a time.
+- A text's sections fold into one line ("Go to, 6 sections") until opened.
+- The gutter narrows to 30px so the text column keeps its width.
 
 ## Structure
 
