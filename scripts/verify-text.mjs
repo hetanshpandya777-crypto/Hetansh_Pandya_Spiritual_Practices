@@ -19,7 +19,7 @@ const SECTIONS = [
   ['Shiv Tandav Stotram', 'text/shiv-tandav', 'id="reading"'],
   ['Shri Devi Atharv Sheersham', 'text/devi-atharv-sheersham', 'id="reading"'],
   ['Durga Ashtottara Sata Namavali', 'text/durga-ashtottara', 'id="reading"'],
-  ['Misc', 'rules', 'class="rules"'],
+  ['Misc', 'rules', '<ul class="rules'],
 ];
 
 const bare = (l) => l.replace(/^[#>\s*]+/, '').replace(/\*+/g, '').trim();

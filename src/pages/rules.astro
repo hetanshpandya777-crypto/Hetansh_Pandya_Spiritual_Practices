@@ -1,22 +1,19 @@
 ---
 import Book from '../layouts/Book.astro';
-import Ornament from '../components/Ornament.astro';
+import PageHead from '../components/PageHead.astro';
 import { misc } from '../lib/content';
 ---
 <Book title="Misc">
   <div class="page">
-    <header class="chapter-head">
-      <h1>Misc</h1>
-      <Ornament />
-    </header>
-    <ul class="rules">
+    <PageHead crumbs={[{ label: 'Reference' }]} no="A" title="Misc" meta={`${misc.length} entries`} emblem="chopda" />
+    <ul class="rules entries">
       {misc.map((m, i) => (
-        <li class="unit" id={`r${i + 1}`}>
+        <li class="unit entry" id={`r${i + 1}`} data-no={i + 1}>
           {m.text}
           {m.children.length > 0 && <ol>{m.children.map((c) => <li>{c}</li>)}</ol>}
         </li>
       ))}
-      <span data-v-end hidden></span>
     </ul>
+    <span data-v-end hidden></span>
   </div>
 </Book>

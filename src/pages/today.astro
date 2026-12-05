@@ -1,42 +1,66 @@
 ---
 import Book from '../layouts/Book.astro';
-import Ornament from '../components/Ornament.astro';
+import PageHead from '../components/PageHead.astro';
 import { mantras, href } from '../lib/content';
 const daily = mantras.filter((m) => m.daily);
 const tithi = mantras.filter((m) => m.tithi);
 ---
 <Book title="Today" section="today">
   <div class="page">
-    <header class="today-date">
-      <h1 class="vh">Today</h1>
-      <p class="weekday" id="weekday" lang="gu" aria-hidden="true">આજ</p>
-      <p class="date"><span id="date-gu" lang="gu" aria-hidden="true"></span><span class="en" id="date"></span></p>
-      <Ornament />
-    </header>
+    <PageHead title="Today" gu="આજ" emblem="chabutro" />
 
-    <section aria-labelledby="obs-h">
-      <h2 class="section" id="obs-h"><span class="gu" lang="gu" aria-hidden="true">આજનો વાર</span><span class="en">For this weekday</span></h2>
-      <div id="observances">
+    <div class="cells two">
+      <div class="cell">
+        <span class="k">Weekday</span>
+        <span class="v" id="weekday" lang="gu" aria-hidden="true">આજ</span>
+        <span class="s" id="weekday-en"></span>
+      </div>
+      <div class="cell">
+        <span class="k">Date</span>
+        <span class="v" id="date-gu" lang="gu" aria-hidden="true"></span>
+        <span class="s" id="date"></span>
+      </div>
+    </div>
+
+    <section class="sec" aria-labelledby="obs-h">
+      <header class="sec-head">
+        <h2 id="obs-h"><span class="gu" lang="gu" aria-hidden="true">આજનો વાર</span><span class="en">For this weekday</span></h2>
+      </header>
+      <div class="observances" id="observances">
         <p class="lede" id="obs-locked">Weekday observances are part of the locked Consultation. <a href={href('/consultation/')}>Open it on this device</a> and they will show here each day.</p>
       </div>
     </section>
 
-    <section aria-labelledby="daily-h">
-      <h2 class="section" id="daily-h"><span class="gu" lang="gu" aria-hidden="true">દરરોજ</span><span class="en">Every day</span></h2>
-      <ul class="ref-list">
+    <section class="sec" aria-labelledby="daily-h">
+      <header class="sec-head">
+        <h2 id="daily-h"><span class="gu" lang="gu" aria-hidden="true">દરરોજ</span><span class="en">Every day</span></h2>
+        <p class="count">{daily.length} mantras</p>
+      </header>
+      <ol class="entries ref-list">
         {daily.map((m) => (
-          <li><a href={`${href('/mantras/')}#${m.id}`}>{m.note}<span class="tally" data-tally={m.id} data-count={m.count ?? ''}></span></a></li>
+          <li class="entry" data-no={mantras.indexOf(m) + 1}>
+            <a href={`${href('/mantras/')}#${m.id}`}>
+              <span class="note">{m.note}</span>
+              <span class="tally" data-tally={m.id} data-count={m.count ?? ''}></span>
+              <span class="bar" aria-hidden="true"><i data-bar={m.id}></i></span>
+            </a>
+          </li>
         ))}
-      </ul>
-      <p style="margin-top:1.5rem"><a class="btn solid" href={href('/puja/')}>Begin today's puja</a></p>
+      </ol>
+      <p class="after"><a class="btn solid" href={href('/puja/')}>Begin today's puja</a></p>
     </section>
 
-    <section aria-labelledby="tithi-h">
-      <h2 class="section" id="tithi-h"><span class="gu" lang="gu" aria-hidden="true">તિથિ પ્રમાણે</span><span class="en">By tithi</span></h2>
-      <p class="lede small" style="margin-bottom:1rem">This page does not work out the tithi or nakshatra. Check your panchang, then use this list.</p>
-      <ul class="ref-list">
-        {tithi.map((m) => <li><a href={`${href('/mantras/')}#${m.id}`}>{m.note}</a></li>)}
-      </ul>
+    <section class="sec" aria-labelledby="tithi-h">
+      <header class="sec-head">
+        <h2 id="tithi-h"><span class="gu" lang="gu" aria-hidden="true">તિથિ પ્રમાણે</span><span class="en">By tithi</span></h2>
+        <p class="count">{tithi.length} mantras</p>
+      </header>
+      <p class="lede small note-line">This page does not work out the tithi or nakshatra. Check your panchang, then use this list.</p>
+      <ol class="entries ref-list">
+        {tithi.map((m) => (
+          <li class="entry" data-no={mantras.indexOf(m) + 1}><a href={`${href('/mantras/')}#${m.id}`}><span class="note">{m.note}</span></a></li>
+        ))}
+      </ol>
     </section>
   </div>
 
@@ -50,15 +74,21 @@ const tithi = mantras.filter((m) => m.tithi);
     const weekday = document.getElementById('weekday')!;
     if (hasGu) {
       weekday.textContent = gu({ weekday: 'long' });
+      document.getElementById('weekday-en')!.textContent = now.toLocaleDateString('en-IN', { weekday: 'long' });
       document.getElementById('date-gu')!.textContent = gu({ day: 'numeric', month: 'long', year: 'numeric' });
     } else {
       weekday.textContent = now.toLocaleDateString('en-IN', { weekday: 'long' });
       weekday.removeAttribute('lang');
     }
-    document.getElementById('date')!.textContent = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('date')!.textContent = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    if (!hasGu) { document.getElementById('date-gu')!.textContent = document.getElementById('date')!.textContent; document.getElementById('date')!.textContent = ''; }
     const t = tallies();
     document.querySelectorAll<HTMLElement>('[data-tally]').forEach((el) => {
-      el.textContent = describe(t[el.dataset.tally!] || 0, Number(el.dataset.count) || null);
+      const n = t[el.dataset.tally!] || 0, target = Number(el.dataset.count) || null;
+      el.textContent = describe(n, target);
+      // A thin bar shows how far today's count has gone toward its target.
+      const bar = document.querySelector<HTMLElement>(`[data-bar="${el.dataset.tally}"]`);
+      if (bar) bar.style.width = target ? `${Math.min(100, (n / target) * 100)}%` : n ? '100%' : '0';
     });
     openRemembered().then((c) => {
       if (!c) return;

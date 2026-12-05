@@ -1,0 +1,35 @@
+---
+// The whole book as an outline: six parts, their chapters, and the reference pages.
+// It stays on screen on wide displays so the structure is always in view.
+import { STEPS, chapters, guj, href } from '../lib/content';
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (u: string) => (u.replace(/\/?$/, '/') === here ? 'page' : undefined);
+---
+<nav class="outline" aria-label="Book outline">
+  <ol>
+    {STEPS.map((s, p) => (
+      <li class="o-part">
+        <a class="o-head" href={`${href('/puja/')}#step-${p + 1}`}>
+          <span class="guj" aria-hidden="true">{guj(p + 1)}</span><span class="vh">Step {p + 1}: </span><span>{s.short}</span>
+        </a>
+        {chapters.some((c) => c.part === p) && (
+          <ol>
+            {chapters.filter((c) => c.part === p).map((c) => (
+              <li class:list={[{ awaiting: c.pending }]}>
+                <a href={c.url} aria-current={current(c.url)}><span class="code">{c.code}</span><span class="t">{c.title}</span></a>
+              </li>
+            ))}
+          </ol>
+        )}
+      </li>
+    ))}
+    <li class="o-part">
+      <span class="o-head"><span class="guj" aria-hidden="true"></span><span>Reference</span></span>
+      <ol>
+        <li><a href={href('/rules/')} aria-current={current(href('/rules/'))}><span class="code">A</span><span class="t">Misc</span></a></li>
+        <li><a href={href('/consultation/')} aria-current={current(href('/consultation/'))}><span class="code">B</span><span class="t">Consultation</span></a></li>
+        <li><a href={href('/heritage/')} aria-current={current(href('/heritage/'))}><span class="code">C</span><span class="t">Heritage</span></a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>

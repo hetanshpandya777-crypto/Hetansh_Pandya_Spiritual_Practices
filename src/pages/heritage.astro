@@ -1,0 +1,102 @@
+---
+import Book from '../layouts/Book.astro';
+import PageHead from '../components/PageHead.astro';
+import Toran from '../components/Toran.astro';
+import Jali from '../components/Jali.astro';
+import { groups, items, values, unesco, numberOf, entryCount } from '../lib/heritage';
+const name = (id: string) => items.find((i) => i.id === id)!;
+// Nine swatches, each the pattern exactly as the book draws it.
+const swatches = ['khadi', 'ajrakh', 'patola', 'bandhani', 'gharchola', 'abhla', 'toran', 'chopda', 'jali'];
+---
+<Book title="Heritage in this book">
+  <div class="page heritage">
+    <PageHead crumbs={[{ label: 'Reference' }]} no="C" gu="ગુજરાતનો વારસો" title="Heritage in this book"
+      meta={`${entryCount} crafts, places and customs of Gujarat, each with its source`} emblem="garbo" />
+
+    <p class="lede note-line">Every pattern in this book is taken from a craft, a building or a custom of Gujarat. This page names each one, says where it appears in the book, and gives a source for every fact. None of it is part of the manual.</p>
+
+    <section class="sec" aria-labelledby="sw-h">
+      <header class="sec-head">
+        <h2 id="sw-h"><span class="gu" lang="gu" aria-hidden="true">ભાત</span><span class="en">The patterns</span></h2>
+        <p class="count">{swatches.length} swatches</p>
+      </header>
+      <ul class="swatches">
+        {swatches.map((id) => (
+          <li>
+            <a href={`#${id}`}>
+              <span class:list={['sw', `sw-${id}`]} aria-hidden="true">
+                {id === 'toran' && <Toran id="toran-swatch" />}
+                {id === 'jali' && <Jali />}
+                {id === 'abhla' && (
+                  <svg viewBox="0 0 60 60" focusable="false">
+                    {[[30, 30, 6], [13, 13, 3.6], [47, 13, 3.6], [13, 47, 3.6], [47, 47, 3.6], [30, 10, 2.4], [30, 50, 2.4], [10, 30, 2.4], [50, 30, 2.4]].map(([x, y, r]) => (
+                      <g><circle cx={x} cy={y} r={r + 2.2} class="ring" /><circle cx={x} cy={y} r={r} fill="url(#abhla)" /></g>
+                    ))}
+                  </svg>
+                )}
+              </span>
+              <span class="sw-name"><span class="gu" lang="gu" aria-hidden="true">{name(id).gu}</span><span class="en">{name(id).en}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sec" aria-labelledby="val-h">
+      <header class="sec-head">
+        <h2 id="val-h"><span class="gu" lang="gu" aria-hidden="true">મૂલ્યો</span><span class="en">What they keep</span></h2>
+        <p class="count">{values.length} values</p>
+      </header>
+      <ul class="entries values">
+        {values.map((v) => (
+          <li class="entry">
+            <p class="v-name"><span class="gu" lang="gu">{v.gu}</span><span class="en">{v.en}</span></p>
+            <p>{v.text} <span class="refs">See {v.refs.map((r, i) => <>{i > 0 && (i === v.refs.length - 1 ? ' and ' : ', ')}<a href={`#${r}`}>{name(r).en} ({numberOf(r)})</a></>)}.</span></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {groups.map((g, gi) => (
+      <section class="sec" aria-labelledby={`g${gi}-h`}>
+        <header class="sec-head">
+          <h2 id={`g${gi}-h`}><span class="gu" lang="gu" aria-hidden="true">{g.gu}</span><span class="en">{g.en}</span></h2>
+          <p class="count">{g.items.length} entries</p>
+        </header>
+        <ol class="entries items">
+          {g.items.map((it) => (
+            <li class="entry unit" id={it.id} data-no={numberOf(it.id)}>
+              <h3><span class="gu" lang="gu">{it.gu}</span><span class="en">{it.en}</span></h3>
+              <p class="place">{it.place}</p>
+              <p>{it.text}</p>
+              {it.saying && (
+                <p class="saying"><span lang="gu">{it.saying.gu}</span><span class="en">{it.saying.en}</span></p>
+              )}
+              <dl>
+                <dt>In this book</dt><dd>{it.inBook}</dd>
+                <dt>{it.sources.length > 1 ? 'Sources' : 'Source'}</dt>
+                <dd>{it.sources.map((s, i) => <>{i > 0 && '; '}<a href={s.url} rel="noopener">{s.label}</a></>)}</dd>
+              </dl>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    <section class="sec" aria-labelledby="unesco-h">
+      <header class="sec-head">
+        <h2 id="unesco-h"><span class="gu" lang="gu" aria-hidden="true">યુનેસ્કોની યાદીમાં</span><span class="en">Gujarat on UNESCO’s lists</span></h2>
+        <p class="count">{unesco.length} inscriptions</p>
+      </header>
+      <table class="ledger">
+        <caption class="vh">Gujarat on UNESCO's lists</caption>
+        <thead><tr><th scope="col" class="no">Year</th><th scope="col" class="name">Inscribed</th><th scope="col" class="ext">List</th></tr></thead>
+        <tbody>
+          {unesco.map((u) => (
+            <tr><td class="no">{u.year}</td><td class="name plainname"><a href={u.url} rel="noopener">{u.name}</a></td><td class="ext">{u.list}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</Book>

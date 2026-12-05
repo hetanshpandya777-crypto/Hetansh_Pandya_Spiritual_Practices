@@ -1,0 +1,14 @@
+---
+// The chapter before and the chapter after, in the order of puja.
+import { neighbours } from '../lib/content';
+interface Props { slug: string }
+const { prev, next } = neighbours(Astro.props.slug);
+---
+<nav class="prevnext" aria-label="Neighbouring chapters">
+  {prev
+    ? <a class="prev" href={prev.url}><span class="dir">Previous</span><span class="t"><span class="code">{prev.code}</span>{' '}{prev.title}</span></a>
+    : <span class="void"></span>}
+  {next
+    ? <a class="next" href={next.url}><span class="dir">Next</span><span class="t"><span class="code">{next.code}</span>{' '}{next.title}</span></a>
+    : <span class="void"></span>}
+</nav>

@@ -5,7 +5,8 @@ A manual of daily worship as a small web book: daily mantras with a japa counter
 ## How it is put together
 
 - **Astro + TypeScript**, no UI framework. The only runtime dependencies are Astro and three self-hosted font packages (Montserrat, Noto Serif Gujarati, Tiro Devanagari Sanskrit).
-- **The look is documented in `DESIGN_NOTES.md`**: which Gujarati craft each motif comes from, what job it does, and the source it was checked against. All of it lives in one stylesheet, `src/styles/book.css`.
+- **The look is documented in `DESIGN_NOTES.md`** and on the site's own **Heritage** page (Reference C): which Gujarati craft, building or custom each motif comes from, what job it does, and the source it was checked against. The page's text lives in `src/lib/heritage.ts`; the styles live in one stylesheet, `src/styles/book.css`.
+- **The book is laid out like a ruled ledger**: six numbered steps of puja (Gujarati numerals ૧–૬), chapters numbered step.chapter (3.3), reference pages lettered A–C, numbers in a left gutter, and an outline of the whole book beside the page on wide screens.
 - **The woven borders are generated**, not drawn by hand: `node scripts/make-patola.mjs` rewrites `src/styles/patola.css`.
 - **`source/Spiritual_Practices.md` is the book.** `src/lib/content.ts` parses it at build time. Nothing is retyped or stored a second time.
 - **`npm run build`** builds the site, writes the offline cache list (`scripts/build-sw.mjs`), then runs `scripts/verify-text.mjs`, which compares every built page word for word with the source and fails the build on any difference.

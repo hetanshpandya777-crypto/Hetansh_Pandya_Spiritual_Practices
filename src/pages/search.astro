@@ -1,21 +1,23 @@
 ---
 import Book from '../layouts/Book.astro';
+import PageHead from '../components/PageHead.astro';
 import { href } from '../lib/content';
 ---
 <Book title="Search" section="search">
   <div class="page">
+    <PageHead title="Search" gu="શોધ" />
     <form class="search-box" role="search" onsubmit="return false">
       <label for="q">Search every mantra, verse and name</label>
       <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="padmanabham, लक्ष्मी, 108…" />
     </form>
-    <p class="small" id="summary" aria-live="polite">Type two or more letters. Accents are ignored, so "visuddha" finds "Viśuddha".</p>
+    <p class="small summary" id="summary" aria-live="polite">Type two or more letters. Accents are ignored, so "visuddha" finds "Viśuddha".</p>
     <ul class="results" id="results"></ul>
   </div>
   <script define:vars={{ index: href('/search.json') }}>window.__searchIndex = index;</script>
   <script>
     const q = document.getElementById('q') as HTMLInputElement, list = document.getElementById('results')!, summary = document.getElementById('summary')!;
     const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    type Row = { s: string; u: string; x: string; f?: string };
+    type Row = { s: string; c: string; u: string; x: string; n?: number; f?: string };
     let rows: Row[] | null = null;
     const load = async () => (rows ??= (await (await fetch((window as any).__searchIndex)).json()).map((r: Row) => ({ ...r, f: fold(r.x) })));
 
@@ -27,19 +29,30 @@ import { href } from '../lib/content';
       const words = term.split(/\s+/);
       const hits = (await load())!.filter((r) => words.every((w) => r.f!.includes(w)));
       summary.textContent = hits.length ? `${hits.length} ${hits.length === 1 ? 'place' : 'places'} found${hits.length > 60 ? ', showing the first 60' : ''}.` : `Nothing in the book matches "${q.value.trim()}". Try fewer letters, or the spelling used in the manual.`;
-      for (const r of hits.slice(0, 60)) {
-        const li = document.createElement('li'), a = document.createElement('a'), from = document.createElement('span'), hit = document.createElement('span');
-        a.href = r.u; from.className = 'from'; from.textContent = r.s; hit.className = 'hit';
-        // Folding with NFD keeps one folded character per base letter, so positions line up for unaccented text.
-        const i = r.f!.indexOf(words[0]);
-        const start = Math.max(0, i - 40), end = Math.min(r.x.length, i + words[0].length + 80);
-        const same = r.f!.length === r.x.length;
-        if (same) {
-          hit.append(start > 0 ? '…' : '', r.x.slice(start, i));
-          const m = document.createElement('mark'); m.textContent = r.x.slice(i, i + words[0].length); hit.append(m);
-          hit.append(r.x.slice(i + words[0].length, end), end < r.x.length ? '…' : '');
-        } else hit.textContent = r.x.length > 140 ? r.x.slice(0, 140) + '…' : r.x;
-        a.append(from, hit); li.append(a); list.append(li);
+      // Results are filed under the text they come from, in the book's own order.
+      const groups = new Map<string, Row[]>();
+      for (const r of hits.slice(0, 60)) groups.set(r.s, [...(groups.get(r.s) || []), r]);
+      for (const [name, rows] of groups) {
+        // Each group is headed like a row of the contents: chapter code, title, how many places.
+        const group = document.createElement('li'), head = document.createElement('p'), inner = document.createElement('ul');
+        group.className = 'group'; head.className = 'from'; inner.className = 'entries';
+        const span = (cls: string, text: string) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
+        head.append(span('no', rows[0].c), span('t', name), span('count', `${rows.length} ${rows.length === 1 ? 'place' : 'places'}`));
+        rows.forEach((r) => {
+          const li = document.createElement('li'), a = document.createElement('a'), hit = document.createElement('span');
+          // The gutter shows the number the mantra, shloka or rule carries in the book, where it has one.
+          li.className = 'entry'; if (r.n) li.dataset.no = String(r.n); a.href = r.u; hit.className = 'hit';
+          // Folding with NFD keeps one folded character per base letter, so positions line up for unaccented text.
+          const i = r.f!.indexOf(words[0]);
+          const start = Math.max(0, i - 40), end = Math.min(r.x.length, i + words[0].length + 80);
+          if (r.f!.length === r.x.length) {
+            hit.append(start > 0 ? '…' : '', r.x.slice(start, i));
+            const m = document.createElement('mark'); m.textContent = r.x.slice(i, i + words[0].length); hit.append(m);
+            hit.append(r.x.slice(i + words[0].length, end), end < r.x.length ? '…' : '');
+          } else hit.textContent = r.x.length > 140 ? r.x.slice(0, 140) + '…' : r.x;
+          a.append(hit); li.append(a); inner.append(li);
+        });
+        group.append(head, inner); list.append(group);
       }
     };
     let timer = 0;

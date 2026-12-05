@@ -1,0 +1,84 @@
+---
+// A garbo: the clay pot pierced all over, with an oil lamp burning inside, that Garba circles at Navratri.
+// The holes sit on the pot's belly in bands of tied-dot figures (single dots, trikunti, chaubundi),
+// narrowed as they turn away, so the pot reads as round. Only the light is bright.
+interface Props { id?: string; class?: string }
+const { id = 'garbo', class: cls = '' } = Astro.props;
+const R = 88, CY = 14;
+const rad = (d: number) => (d * Math.PI) / 180;
+type Hole = { x: number; y: number; rx: number; ry: number; o: number };
+const holes: Hole[] = [];
+const put = (lat: number, lon: number, s: number) => {
+  const c = Math.cos(rad(lon));
+  if (c < 0.22) return;
+  holes.push({
+    x: +(R * Math.cos(rad(lat)) * Math.sin(rad(lon))).toFixed(2),
+    y: +(CY + R * Math.sin(rad(lat))).toFixed(2),
+    rx: +(s * c).toFixed(2),
+    ry: +(s * Math.max(0.6, Math.cos(rad(lat)))).toFixed(2),
+    o: +(0.3 + 0.7 * c).toFixed(2),
+  });
+};
+const band = (lat: number, step: number, offset: number, fn: (la: number, lo: number) => void) => {
+  for (let lon = -84 + offset; lon <= 84; lon += step) fn(lat, lon);
+};
+const trikunti = (down: boolean, s: number) => (la: number, lo: number) => {
+  const d = down ? 1 : -1;
+  put(la - 3.4 * d, lo - 3.8, s); put(la - 3.4 * d, lo + 3.8, s); put(la + 3.4 * d, lo, s);
+};
+const chaubundi = (s: number) => (la: number, lo: number) => {
+  put(la - 3.2, lo, s); put(la + 3.2, lo, s); put(la, lo - 3.6, s); put(la, lo + 3.6, s);
+};
+band(-54, 11, 0, (la, lo) => put(la, lo, 1.4));
+band(-38, 20, 2, trikunti(true, 1.6));
+band(-18, 12, 0, (la, lo) => put(la, lo, 3.1));
+band(2, 20, 12, chaubundi(1.55));
+band(20, 12, 6, (la, lo) => put(la, lo, 2.6));
+band(36, 20, 2, trikunti(false, 1.5));
+band(51, 12, 0, (la, lo) => put(la, lo, 1.3));
+// Painted rings on the clay, drawn only on the side that faces us.
+const ring = (lat: number) => {
+  const y = CY + R * Math.sin(rad(lat)), rx = R * Math.cos(rad(lat)), ry = rx * 0.07;
+  return `M ${(-rx).toFixed(1)} ${y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${rx.toFixed(1)} ${y.toFixed(1)}`;
+};
+const pot = 'M -36 -104 H 36 L 38 -98 Q 30 -95 27 -90 L 27 -76 C 56 -72 88 -40 88 14 C 88 66 52 100 24 104 L 26 112 L -26 112 L -24 104 C -52 100 -88 66 -88 14 C -88 -40 -56 -72 -27 -76 L -27 -90 Q -30 -95 -38 -98 Z';
+---
+<svg class:list={['garbo', cls]} viewBox="-150 -160 300 290" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id={`${id}-halo`}>
+      <stop offset="0" stop-color="#f2b544" stop-opacity=".3" />
+      <stop offset=".55" stop-color="#f2b544" stop-opacity=".09" />
+      <stop offset="1" stop-color="#f2b544" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id={`${id}-clay`} cx=".42" cy=".4" r=".7">
+      <stop offset="0" stop-color="#5a2c1c" />
+      <stop offset=".6" stop-color="#341810" />
+      <stop offset="1" stop-color="#1e0e0a" />
+    </radialGradient>
+    <radialGradient id={`${id}-hole`}>
+      <stop offset="0" stop-color="#fff6d6" />
+      <stop offset=".55" stop-color="#f6c75e" />
+      <stop offset="1" stop-color="#d8892a" />
+    </radialGradient>
+    <linearGradient id={`${id}-flame`} x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff3c4" />
+      <stop offset="1" stop-color="#ee9f2c" />
+    </linearGradient>
+    <filter id={`${id}-blur`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" /></filter>
+  </defs>
+  <g class="light">
+    <circle r="150" cy="-4" fill={`url(#${id}-halo)`} />
+    <ellipse cy="120" rx="86" ry="7" fill="#f2b544" opacity=".16" filter={`url(#${id}-blur)`} />
+  </g>
+  <path d={pot} fill={`url(#${id}-clay)`} />
+  <g class="paint">{[-27, 11, 44].map((la) => <path d={ring(la)} />)}</g>
+  <g class="light" filter={`url(#${id}-blur)`}>
+    {holes.map((h) => <ellipse cx={h.x} cy={h.y} rx={h.rx * 1.9} ry={h.ry * 1.9} fill="#f2b544" opacity={h.o * 0.55} />)}
+  </g>
+  <g class="light">
+    {holes.map((h) => <ellipse cx={h.x} cy={h.y} rx={h.rx} ry={h.ry} fill={`url(#${id}-hole)`} opacity={h.o} />)}
+  </g>
+  <path d="M -36 -104 H 36" class="rim" />
+  <ellipse class="light" cy="-104" rx="30" ry="4.5" fill="#f7cf72" filter={`url(#${id}-blur)`} />
+  <path class="g-flame" d="M0 -126 C6 -117 7 -110 0 -103 C-7 -110 -6 -117 0 -126 Z" fill={`url(#${id}-flame)`} />
+</svg>

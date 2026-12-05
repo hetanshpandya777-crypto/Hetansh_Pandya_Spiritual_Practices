@@ -1,25 +1,35 @@
 ---
 import Book from '../../layouts/Book.astro';
-import Arch from '../../components/Arch.astro';
+import PageHead from '../../components/PageHead.astro';
+import PrevNext from '../../components/PrevNext.astro';
 import Ornament from '../../components/Ornament.astro';
 import Lines from '../../components/Lines.astro';
-import { texts, STEPS, href } from '../../lib/content';
+import { texts, STEPS, chapterOf, extentOf, guj, href } from '../../lib/content';
 export function getStaticPaths() { return texts.map((t) => ({ params: { slug: t.slug }, props: { t } })); }
 const { t } = Astro.props as { t: (typeof texts)[number] };
-const step = STEPS.find((s) => s.key === t.step)!;
+const part = STEPS.findIndex((s) => s.key === t.step);
+const step = STEPS[part];
+const ch = chapterOf(t.slug);
+// Headings inside the text become a small outline of their own.
+const sections = t.blocks.filter((b) => b.kind === 'heading');
 const numbered = t.blocks.filter((b) => b.kind === 'verse' && b.n);
 const rail = t.unit !== 'names' && numbered.length >= 16;
 const unitOne = t.unit === 'shlokas' ? 'Shloka' : t.unit === 'names' ? 'Name' : 'Verse';
 ---
 <Book title={t.title}>
-  <article class="page text" data-slug={t.slug} data-unit={unitOne} data-total={t.count}>
-    <header class="chapter-head niche">
-      <Arch />
-      <p class="step">{step.label}</p>
-      <h1>{t.title}</h1>
-      <Ornament />
-      {!t.pending && t.count > 0 && <p class="extent">{t.count} {t.unit}</p>}
-    </header>
+  <article class="page text" data-slug={t.slug} data-title={t.title} data-unit={unitOne} data-total={t.count}>
+    <PageHead
+      crumbs={[{ label: `Step ${part + 1}: ${step.short}`, url: `${href('/puja/')}#step-${part + 1}` }]}
+      kickerNo={guj(part + 1)} kickerLead={`Step ${part + 1} of ${STEPS.length}`} kicker={step.label}
+      no={ch.code} title={t.title} meta={extentOf(t)} emblem="diya"
+    />
+
+    {sections.length > 1 && (
+      <nav class="in-text" aria-label="Sections of this text">
+        <span class="k" aria-hidden="true">Go to</span>
+        <ol>{sections.map((h) => h.kind === 'heading' && <li><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
 
     {!t.pending && <p class="resume" hidden><button class="btn" type="button" id="resume"></button></p>}
 
@@ -37,9 +47,10 @@ const unitOne = t.unit === 'shlokas' ? 'Shloka' : t.unit === 'names' ? 'Name' : 
       <div class="awaiting-text">
         <strong>Text to be added</strong>
         <p>The manual has this title but not yet its text. Add it to the source file and it will appear here.</p>
-        <p style="margin-top:1.5rem"><a class="btn" href={href('/')}>Back to contents</a></p>
       </div>
     )}
+
+    <PrevNext slug={t.slug} />
 
     {rail && (
       <nav class="rail" aria-label={`${unitOne} numbers`}>
@@ -99,7 +110,11 @@ const unitOne = t.unit === 'shlokas' ? 'Shloka' : t.unit === 'names' ? 'Name' : 
           u.classList.add('current');
           prev.disabled = at === 0; next.disabled = at === stops.length - 1;
         }
-        if (save) set(`sp:at:${slug}`, u.id);
+        if (save) {
+          set(`sp:at:${slug}`, u.id);
+          // The contents page offers this back as "continue reading".
+          set('sp:last', JSON.stringify({ title: art.dataset.title, url: location.pathname, id: u.id, label: label(u).replace(/ of \d+$/, '') }));
+        }
       };
 
       // Continuous reading: the verse crossing the middle of the screen is "where I am".

@@ -1,39 +1,60 @@
 # Design notes
 
-The site is dressed in the crafts and buildings of Gujarat. Each motif does one job, and each was checked against a source before it was drawn. Nothing here is decoration for its own sake.
+The book is dressed in the crafts, buildings and customs of Gujarat. Each motif does one job, and each was checked against a source before it was drawn. The same list, with every source, is on the site itself: **Heritage**, Reference C.
 
-| Motif | Its job on the site | What it refers to | Source |
-|---|---|---|---|
-| **Chopda** | The red cloth cover on the home page | The red-bound account books of Ahmedabad's old city, opened at Diwali | [Outlook Traveller](https://www.outlooktraveller.com/experiences/heritage/chopda-pujan-explained-why-gujarati-traders-begin-a-new-business-year-on-diwali) |
-| **શુભ / લાભ** | The two words at the cover's upper corners | Shubh and labh, the words traders write on the first page of a new ledger | same |
-| **Toran** | The garland across the top of the cover | The frieze hung over a Gujarati doorway as a welcome; at its simplest, strung mango leaves | [Cooper Hewitt](https://www.cooperhewitt.org/2016/07/11/a-traditional-toran/) |
-| **Bandhani** | The cover roundel, the japa counter, every small marker | Tied-and-dyed dots. A single dot is an ekdali, three a trikunti, four a chaubundi; a boond is a dot with a dark centre | [Deccan Herald](https://www.deccanherald.com/features/art-bandhni-2258900), [eSamskriti](https://esamskriti.com/e/Culture/Traditional-Textiles-India/About-Indian-Tie-And-Dye-Technique--1.aspx) |
-| **Gharchola** | The grid of six squares holding the steps of puja | A cloth ruled into squares by zari lines, one tied motif in each square | [Google Arts & Culture](https://artsandculture.google.com/asset/iwEddBJhkRbyRw), [Global InCH](https://www.globalinch.org/craft/gharchola-craft-of-gujarat/) |
-| **Patola** | The woven border wherever cloth meets paper, and the selvedge under the header | Patan's double ikat. The stepped diamond is a ratan chowk, the "jewel square". The same geometry is carved at Rani ki Vav | [Incredible India](https://incredibleindia.gov.in/en/gujarat/patan-patola), [Fibre2Fashion](https://www.fibre2fashion.com/industry-article/7808/patola-a-legendary-heritage-of-indian-textiles-from-north-gujarat), [Wikipedia: Rani ki Vav](https://en.wikipedia.org/wiki/Rani_ki_Vav) |
-| **Gokhlu** | The arch with a lamp that opens each text | The small niche built into the walls of old Gujarati houses, where the oil lamp was kept. The cusped arch over it is my own drawing | [CEPT University on Google Arts & Culture](https://artsandculture.google.com/asset/owHxqKmb0THq3g) |
-| **Pothi** | The leaf shown when reading one verse at a time | Gujarati manuscript folios: wide leaves, ruled margins filled with red, red discs where the binding cord passed | [V&A](https://collections.vam.ac.uk/item/O154667/uttaradhyayanasutra-manuscript-page-unknown/), [Manuscript Evidence](https://manuscriptevidence.org/wpme/?p=10910) |
-| **Vav** | The descending steps that track the puja | A stepwell is entered by going down, tread by tread, to the water | [Lonely Planet](https://www.lonelyplanet.com/articles/best-step-wells-baoli-gujarat-india) |
-| **Jali** | The screen in front of the locked consultation | Ahmedabad's pierced stone screens, many carved as a grid of squares | [The Wire](https://thewire.in/culture/from-temple-to-mosque-transformations-in-the-jali) |
+## The idea
+
+Quiet pages and one bright thing. Every page is undyed khadi, ruled like a chopda. Colour comes only from the two dyes Kutch prints with, indigo and madder. The only light on the cover is a garbo, the pierced clay pot with a lamp inside that Garba circles at Navratri.
+
+## Motifs
+
+| Motif | Its job on the site | Source |
+|---|---|---|
+| **Khadi** | The ground of every page: handspun cotton, its slubs drawn faintly | [Wikipedia](https://en.wikipedia.org/wiki/Khadi), [mkgandhi.org](https://www.mkgandhi.org/ebks/gandhijionkhadi.pdf) |
+| **Ajrakh** | The palette (indigo and madder) and the faint star lattice on the indigo | [Khamir](https://exhibitions-khamir.org/ajrakh/art-of-ajrakh), [Handicrafts, Govt. of India](https://handicrafts.nic.in/crafts/All_Crafts/Craft_Categories/Textile/Hand_Block_Printing/Kutch_Ajrakh/KutchAjrakhwebpage.html) |
+| **Garbo** | The lamp on the cover; its holes are laid out in tied-dot figures and foreshortened so the pot reads as round | [UNESCO](https://ich.unesco.org/en/RL/garba-of-gujarat-01962) |
+| **Toran** | The embroidered welcome across the top of the cover, its pennants each carrying a mirror | [Cooper Hewitt](https://www.cooperhewitt.org/2016/07/11/a-traditional-toran/) |
+| **Abhla** | The small stitched mirrors in the toran and in the step squares | [Incredible India](https://www.incredibleindia.gov.in/en/gujarat/dwarka/kutch-embroidery), [Live History India](https://www.livehistoryindia.com/story/living-history/lippan-kaam/) |
+| **Chopda** | The ruled pages, the double red margin line, શુભ and લાભ on the cover, and the drawing on the rules page | [Outlook Traveller](https://www.outlooktraveller.com/experiences/heritage/chopda-pujan-explained-why-gujarati-traders-begin-a-new-business-year-on-diwali) |
+| **Bandhani** | Every dot and status mark; the step squares count their step in tied dots | [Handicrafts, Govt. of India](https://handicrafts.nic.in/crafts/All_Crafts/Craft_Categories/Textile/Other_Textiles_Based/kutch_bandhani/kutch_bandhaniwebpage.html) |
+| **Gharchola** | The zari-ruled grid of six squares on the cover; the same double rule frames every cell | [Google Arts & Culture](https://artsandculture.google.com/asset/iwEddBJhkRbyRw) |
+| **Patola** | The woven border where the cover meets the page, and the selvedge on every edge (generated by `scripts/make-patola.mjs`) | [Incredible India](https://incredibleindia.gov.in/en/gujarat/patan-patola) |
+| **Pothi** | The leaf shown when reading one verse at a time | [V&A](https://collections.vam.ac.uk/item/O154667/uttaradhyayanasutra-manuscript-page-unknown/) |
+| **Vav** | The descending steps on the Puja page: six steps and the water make seven levels, as at Rani ni Vav | [UNESCO](https://whc.unesco.org/en/list/922/) |
+| **Akik** | Japa beads turn carnelian, the stone cut at Khambhat since Lothal, as they are counted | [Penn Museum](https://www.penn.museum/sites/expedition/cambay-beadmaking/) |
+| **Jali** | The screen in front of the locked Consultation | [The Wire](https://thewire.in/culture/from-temple-to-mosque-transformations-in-the-jali) |
+| **Chabutro** | The drawing at the head of the Today page | [Knocksense](https://www.knocksense.com/ahmedabad/nurturing-nature-the-story-of-ahmedabads-chabutaras) |
+| **Aavjo** | The last word on the contents page: goodbye, literally "come again" | [Omniglot](https://www.omniglot.com/language/phrases/gujarati.php) |
 
 ## Palette
 
-Red, black and white, with zari gold. This is the palette of Mata ni Pachedi, the painted cloths of Ahmedabad, which traditionally use only those three ([Google Arts & Culture](https://artsandculture.google.com/asset/mata-ni-pachedi-traditional-mata-ni-pachedi-art-form/VgHXQybQqrNOgA)). Leaf green appears only in the toran, indigo only in links.
+| Name | Light | Pre-dawn | Use |
+|---|---|---|---|
+| Khadi | `#f3ecdc` | `#141a2e` (indigo) | page ground |
+| Kaat (iron black) | `#24201b` | `#ebe3d0` | text |
+| Madder | `#a0301e` | `#e5835f` | rules, numerals, margin line |
+| Indigo | `#1c2547` cover, `#27356c` links | `#0f1428` cover | the cover, the japa counter, the pre-dawn theme |
+| Turmeric gold | `#e2ad48` on indigo | same | light: the lamp, the zari lines |
+| Carnelian | `#c9592f` | same | counted japa beads |
 
-## Numbers that mean something
+All text meets WCAG AA; the lowest pair (muted text on the deeper paper) is 5.9:1.
 
-- The cover roundel has rings of 108, 54 and 27 dots: a mala and its halves.
-- The japa counter is the same roundel. Each repetition ties one more dot.
-- Each gharchola square holds as many tied dots as its step number.
+## Structure
+
+- One 8px unit. One page width. Numbers in a left gutter, words to the right of a double red margin line that runs the full height of the page.
+- Gujarati numerals number the six steps of puja and nothing else. Chapters are step.chapter (3.3). Reference pages are lettered A to C.
+- Every page opens the same way: where you are, which step, which text, how much of it.
+- On wide screens the outline of the whole book stays beside the page.
 
 ## Type
 
 - **Montserrat** for all Latin text, in light weights.
-- **Noto Serif Gujarati** for Gujarati. It was chosen over Rasa, Anek Gujarati, Hind Vadodara and Mukta Vaani in a side-by-side specimen because its pen-modulated strokes carry the look of old Gujarati printing.
+- **Noto Serif Gujarati** for Gujarati, chosen in a side-by-side specimen for its pen-modulated strokes.
 - **Tiro Devanagari Sanskrit** for Devanagari.
 
 ## Rules the design keeps
 
 - The words of every mantra and verse come from `source/Spiritual_Practices.md` untouched. The Gujarati on the site is interface wording only.
 - Every Gujarati label has its English beneath it. Screen readers are given the English.
-- The weekday and date on the Today page are written by the browser's own Gujarati calendar data.
+- Motion is limited to the lamp's light and flame and the tying of dots on hover, and stops when the device asks for reduced motion.
 - No hooked-cross sathiyo is drawn, although a chopda's first page traditionally carries one. See `SOURCE_NOTES.md`.

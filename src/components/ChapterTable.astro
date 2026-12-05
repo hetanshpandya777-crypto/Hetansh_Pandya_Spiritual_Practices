@@ -1,0 +1,45 @@
+---
+// The book's contents as a ledger: number, text, extent. One body per part.
+import { STEPS, chapters, misc, guj, href } from '../lib/content';
+import { entryCount } from '../lib/heritage';
+interface Props { parts?: number[]; heads?: boolean; reference?: boolean; caption?: string }
+const { parts = STEPS.map((_, i) => i), heads = true, reference = false, caption = 'Contents' } = Astro.props;
+---
+<table class="ledger">
+  <caption class="vh">{caption}</caption>
+  <thead>
+    <tr><th scope="col" class="no">No.</th><th scope="col" class="name">Text</th><th scope="col" class="ext">Extent</th></tr>
+  </thead>
+  {parts.map((p) => {
+    const rows = chapters.filter((c) => c.part === p);
+    const ready = rows.filter((c) => !c.pending).length;
+    return (
+      <tbody>
+        {heads && (
+          <tr class="part">
+            <th scope="rowgroup" class="no"><span class="guj" aria-hidden="true">{guj(p + 1)}</span><span class="vh">Step {p + 1}</span></th>
+            <th scope="rowgroup" class="name"><a href={`${href('/puja/')}#step-${p + 1}`}>{STEPS[p].label}</a></th>
+            <td class="ext">{rows.length > 0 ? `${ready} of ${rows.length} ready` : 'No text'}</td>
+          </tr>
+        )}
+        {rows.map((c) => (
+          <tr class:list={[{ awaiting: c.pending }]}>
+            <td class="no">{c.code}</td>
+            <td class="name"><a href={c.url}>{c.title}</a></td>
+            <td class="ext">{c.extent}</td>
+          </tr>
+        ))}
+      </tbody>
+    );
+  })}
+  {reference && (
+    <tbody>
+      <tr class="part">
+        <th scope="rowgroup" class="no"></th><th scope="rowgroup" class="name">Reference</th><td class="ext"></td>
+      </tr>
+      <tr><td class="no">A</td><td class="name"><a href={href('/rules/')}>Misc</a></td><td class="ext">{misc.length} entries</td></tr>
+      <tr><td class="no">B</td><td class="name"><a href={href('/consultation/')}>Consultation</a></td><td class="ext">Locked</td></tr>
+      <tr><td class="no">C</td><td class="name"><a href={href('/heritage/')}>Heritage in this book</a></td><td class="ext">{entryCount} entries</td></tr>
+    </tbody>
+  )}
+</table>

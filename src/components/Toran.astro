@@ -1,18 +1,29 @@
 ---
-// A toran, the garland of asopalav leaves and marigolds hung over a Gujarati doorway.
-// It marks the entrance to the book and to each text.
+// A toran: the embroidered frieze hung over the door of a Gujarati home as a welcome.
+// A plain toran is a string of mango leaves; an embroidered one hangs pointed pennants,
+// and here each pennant carries a stitched mirror (abhla).
 const { id = 'toran' } = Astro.props;
+const pennant = (cx: number) => `M${cx - 11} 11 H${cx + 11} V20 Q${cx + 11} 33 ${cx} 42 Q${cx - 11} 33 ${cx - 11} 20 Z`;
+const inner = (cx: number) => `M${cx - 8.5} 13 H${cx + 8.5} V20 Q${cx + 8.5} 31 ${cx} 38.5 Q${cx - 8.5} 31 ${cx - 8.5} 20 Z`;
 ---
-<svg class="toran" height="34" aria-hidden="true" focusable="false">
+<svg class="toran" height="46" aria-hidden="true" focusable="false">
   <defs>
-    <pattern id={id} width="44" height="34" patternUnits="userSpaceOnUse" x="50%">
-      <line x1="0" y1="3" x2="44" y2="3" class="t-string" />
-      <circle cx="0" cy="7" r="4.2" class="t-flower" /><circle cx="44" cy="7" r="4.2" class="t-flower" />
-      <circle cx="0" cy="7" r="1.5" class="t-eye" /><circle cx="44" cy="7" r="1.5" class="t-eye" />
-      <path d="M22 3 C29 10 28 20 22 31 C16 20 15 10 22 3 Z" class="t-leaf" />
-      <line x1="22" y1="5" x2="22" y2="26" class="t-vein" />
-      <circle cx="11" cy="6" r="1.6" class="t-bud" /><circle cx="33" cy="6" r="1.6" class="t-bud" />
+    <pattern id={id} width="64" height="46" patternUnits="userSpaceOnUse" x="50%">
+      <rect width="64" height="11" class="t-frieze" />
+      <path d="M0 2 H64 M0 9 H64" class="t-stitch" />
+      {[16, 48].map((cx) => <path d={`M${cx - 3.5} 5.5 L${cx} 3 L${cx + 3.5} 5.5 L${cx} 8 Z`} class="t-diamond" />)}
+      {[0, 32, 64].map((cx) => <circle cx={cx} cy="5.5" r="1.9" class="t-mirror" />)}
+      <path d={pennant(16)} class="t-pennant a" />
+      <path d={pennant(48)} class="t-pennant b" />
+      {[16, 48].map((cx) => (
+        <g>
+          <path d={inner(cx)} class="t-edge" />
+          <circle cx={cx} cy="23" r="4.6" class="t-ring" />
+          <circle cx={cx} cy="23" r="3.1" class="t-mirror" />
+          <circle cx={cx} cy="43.4" r="1.5" class="t-bead" />
+        </g>
+      ))}
     </pattern>
   </defs>
-  <rect width="100%" height="34" fill={`url(#${id})`} />
+  <rect width="100%" height="46" fill={`url(#${id})`} />
 </svg>

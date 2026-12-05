@@ -1,32 +1,31 @@
 ---
 import Book from '../layouts/Book.astro';
-import Ornament from '../components/Ornament.astro';
+import PageHead from '../components/PageHead.astro';
 import Jali from '../components/Jali.astro';
 ---
 <Book title="Consultation">
   <div class="page">
-    <header class="chapter-head">
-      <h1>Consultation</h1>
-      <Ornament />
-    </header>
+    <PageHead crumbs={[{ label: 'Reference' }]} no="B" title="Consultation" meta="Encrypted. Opens with your passphrase." />
 
     <section class="lock" id="lock">
       <Jali />
-      <p class="lede">This section is encrypted. It opens only on this device, with your passphrase.</p>
-      <form id="lock-form">
-        <div>
-          <label for="pass">Passphrase</label>
-          <input id="pass" type="password" autocomplete="current-password" required />
-        </div>
-        <label class="check"><input type="checkbox" id="remember" checked /> Keep it open on this device</label>
-        <p class="error" id="lock-error" role="alert"></p>
-        <button class="btn solid" type="submit">Open the consultation</button>
-      </form>
+      <div class="lock-body">
+        <p class="lede">This section is encrypted. Enter your passphrase to open it on this device.</p>
+        <form id="lock-form">
+          <div>
+            <label for="pass">Passphrase</label>
+            <input id="pass" type="password" autocomplete="current-password" required />
+          </div>
+          <label class="check"><input type="checkbox" id="remember" checked /> Keep it open on this device</label>
+          <p class="error" id="lock-error" role="alert"></p>
+          <button class="btn solid" type="submit">Open the consultation</button>
+        </form>
+      </div>
     </section>
 
     <section id="consultation" hidden>
-      <div id="remedies"></div>
-      <p style="margin-top:2rem;text-align:center"><button class="btn quiet" type="button" id="relock">Lock on this device</button></p>
+      <div class="entries" id="remedies"></div>
+      <p class="after"><button class="btn quiet" type="button" id="relock">Lock on this device</button></p>
     </section>
   </div>
 
@@ -37,8 +36,9 @@ import Jali from '../components/Jali.astro';
 
     function render(c: Consultation) {
       list.replaceChildren();
-      for (const g of c.groups) {
-        const sec = el('section', undefined, 'remedy');
+      for (const [i, g] of c.groups.entries()) {
+        const sec = el('section', undefined, 'remedy entry');
+        sec.dataset.no = String(i + 1);
         sec.append(el('h2', g.title));
         let ul: HTMLElement | null = null;
         for (const b of g.blocks) {

@@ -1,38 +1,60 @@
 ---
 import Book from '../layouts/Book.astro';
-import Arch from '../components/Arch.astro';
-import Ornament from '../components/Ornament.astro';
+import PageHead from '../components/PageHead.astro';
+import PrevNext from '../components/PrevNext.astro';
 import Lines from '../components/Lines.astro';
-import { mantras } from '../lib/content';
+import { mantras, STEPS, guj, href } from '../lib/content';
+const part = STEPS.findIndex((s) => s.key === 'mantras');
+const daily = mantras.filter((m) => m.daily).length;
+const tithi = mantras.filter((m) => m.tithi).length;
 ---
 <Book title="Daily Mantras to Chant" section="mantras">
   <div class="page" id="mantras" data-script="both">
-    <header class="chapter-head niche">
-      <Arch />
-      <p class="step">Any number god Mantra</p>
-      <h1>Daily Mantras to Chant</h1>
-      <Ornament />
-      <p class="extent">{mantras.length} mantras</p>
-    </header>
+    <PageHead
+      crumbs={[{ label: `Step ${part + 1}: ${STEPS[part].short}`, url: `${href('/puja/')}#step-${part + 1}` }]}
+      kickerNo={guj(part + 1)} kickerLead={`Step ${part + 1} of ${STEPS.length}`} kicker={STEPS[part].label}
+      no={`${part + 1}.1`} title="Daily Mantras to Chant" meta={`${mantras.length} mantras, ${daily} daily, ${tithi} by tithi`} emblem="diya"
+    />
 
-    <div class="script-toggle" role="group" aria-label="Script shown">
-      <button class="btn quiet" type="button" data-set="both" aria-pressed="true">Both scripts</button>
-      <button class="btn quiet" type="button" data-set="deva" aria-pressed="false">Devanagari</button>
-      <button class="btn quiet" type="button" data-set="latin" aria-pressed="false">Transliteration</button>
+    <div class="toolbar">
+      <div class="tool-group" role="group" aria-label="Mantras shown">
+        <span class="k">Show</span>
+        <div class="seg">
+          <button class="btn quiet" type="button" data-show="all" aria-pressed="true">All</button>
+          <button class="btn quiet" type="button" data-show="daily" aria-pressed="false">Daily</button>
+          <button class="btn quiet" type="button" data-show="tithi" aria-pressed="false">By tithi</button>
+        </div>
+      </div>
+      <div class="tool-group" role="group" aria-label="Script shown">
+        <span class="k">Script</span>
+        <div class="seg">
+          <button class="btn quiet" type="button" data-set="both" aria-pressed="true">Both</button>
+          <button class="btn quiet" type="button" data-set="deva" aria-pressed="false">Devanagari</button>
+          <button class="btn quiet" type="button" data-set="latin" aria-pressed="false">Transliteration</button>
+        </div>
+      </div>
+    </div>
+    <p class="small shown" id="shown" aria-live="polite"></p>
+
+    <div class="entries">
+      {mantras.map((m, i) => (
+        <article class:list={['mantra', 'entry', 'unit', { both: m.deva.length && m.latin.length }]} id={m.id} data-no={i + 1}
+          data-count={m.count ?? ''} data-daily={m.daily ? '' : undefined} data-tithi={m.tithi ? '' : undefined}>
+          <p class="purpose">{m.note}</p>
+          {m.deva.length > 0 && <p class="deva"><Lines lines={m.deva} /></p>}
+          {m.latin.length > 0 && <p class="latin"><Lines lines={m.latin} /></p>}
+          <div class="mantra-foot">
+            <button class="btn" type="button" data-japa={m.id}>Count japa</button>
+            <span class="tally" data-tally={m.id}></span>
+            {m.daily && <span class="tag">Daily</span>}
+            {m.tithi && <span class="tag">By tithi</span>}
+          </div>
+        </article>
+      ))}
+      <span data-v-end hidden></span>
     </div>
 
-    {mantras.map((m) => (
-      <article class:list={['mantra', 'unit', { both: m.deva.length && m.latin.length }]} id={m.id} data-count={m.count ?? ''}>
-        <p class="purpose">{m.note}</p>
-        {m.deva.length > 0 && <p class="deva"><Lines lines={m.deva} /></p>}
-        {m.latin.length > 0 && <p class="latin"><Lines lines={m.latin} /></p>}
-        <div class="mantra-foot">
-          <button class="btn" type="button" data-japa={m.id}>Count japa</button>
-          <span class="tally" data-tally={m.id}></span>
-        </div>
-      </article>
-    ))}
-    <span data-v-end hidden></span>
+    <PrevNext slug="mantras" />
   </div>
 
   <dialog class="japa" id="japa" aria-labelledby="japa-title">
@@ -72,6 +94,17 @@ import { mantras } from '../lib/content';
     };
     buttons.forEach((b) => b.addEventListener('click', () => setScript(b.dataset.set!)));
     setScript(get('sp:script') || 'both');
+
+    // Show all, only the daily ones, or only those tied to a tithi. The order never changes.
+    const shows = [...page.querySelectorAll<HTMLButtonElement>('button[data-show]')];
+    const arts = [...page.querySelectorAll<HTMLElement>('.mantra')];
+    const setShow = (k: string) => {
+      let n = 0;
+      arts.forEach((a) => { const on = k === 'all' || a.hasAttribute(`data-${k}`); a.hidden = !on; if (on) n++; });
+      shows.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === k)));
+      document.getElementById('shown')!.textContent = k === 'all' ? '' : `${n} of ${arts.length} mantras shown`;
+    };
+    shows.forEach((b) => b.addEventListener('click', () => setShow(b.dataset.show!)));
 
     // Tallies on the page
     const paint = () => {

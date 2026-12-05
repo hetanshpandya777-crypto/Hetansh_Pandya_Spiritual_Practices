@@ -1,0 +1,34 @@
+---
+// Every page opens the same way, on the same two columns as the rest of the book:
+// numbers in the gutter, words to the right of the margin line.
+//   where you are      Contents / Step 3: Names
+//   which step     ૩   the step as the manual words it
+//   which text    3.3  the title
+//   how much           120 shlokas
+import { href } from '../lib/content';
+import Emblem from './Emblem.astro';
+interface Crumb { label: string; url?: string }
+interface Props { crumbs?: Crumb[]; kicker?: string; kickerNo?: string; kickerLead?: string; no?: string; title: string; gu?: string; meta?: string; emblem?: 'diya' | 'chabutro' | 'chopda' | 'garbo' }
+const { crumbs = [], kicker, kickerNo, kickerLead, no, title, gu, meta, emblem } = Astro.props;
+---
+<header class:list={['page-head', { 'has-emblem': emblem }]}>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href={href('/')}>Contents</a></li>
+      {crumbs.map((c) => <li>{c.url ? <a href={c.url}>{c.label}</a> : <span>{c.label}</span>}</li>)}
+    </ol>
+  </nav>
+  {kicker && (
+    <p class="kicker row">
+      {kickerNo && <span class="no guj" aria-hidden="true">{kickerNo}</span>}
+      <span class="t">{kickerLead && <span class="vh">{kickerLead}: </span>}{kicker}</span>
+    </p>
+  )}
+  <h1 class="row">
+    {no && <span class="no">{no}</span>}
+    {gu && <span class="gu" lang="gu" aria-hidden="true">{gu}</span>}
+    <span class="en">{title}</span>
+  </h1>
+  {meta && <p class="meta">{meta}</p>}
+  {emblem && <Emblem name={emblem} />}
+</header>

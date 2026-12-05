@@ -33,14 +33,19 @@ export interface TextEntry {
 export type StepKey = 'lamp' | 'kavach' | 'names' | 'mantras' | 'stotras' | 'closing';
 
 // The six steps are quoted from the "Order should be as follows" list in the manual.
-export const STEPS: { key: StepKey; label: string }[] = [
-  { key: 'lamp', label: 'Light lamp' },
-  { key: 'kavach', label: '1 or 2 Kavach - ishtdevta' },
-  { key: 'names', label: '1 or 2 108 names or 1008 - ishtdevta' },
-  { key: 'mantras', label: 'Any number god Mantra' },
-  { key: 'stotras', label: 'Any number god Stotra' },
-  { key: 'closing', label: 'Devi kshmapan' },
+// `short` and `gu` are interface labels for places too small to hold the full wording.
+export const STEPS: { key: StepKey; label: string; short: string; gu: string }[] = [
+  { key: 'lamp', label: 'Light lamp', short: 'Lamp', gu: 'દીવો' },
+  { key: 'kavach', label: '1 or 2 Kavach - ishtdevta', short: 'Kavach', gu: 'કવચ' },
+  { key: 'names', label: '1 or 2 108 names or 1008 - ishtdevta', short: 'Names', gu: 'નામ' },
+  { key: 'mantras', label: 'Any number god Mantra', short: 'Mantra', gu: 'મંત્ર' },
+  { key: 'stotras', label: 'Any number god Stotra', short: 'Stotra', gu: 'સ્તોત્ર' },
+  { key: 'closing', label: 'Devi kshmapan', short: 'Kshmapan', gu: 'ક્ષમાપન' },
 ];
+
+const GUJ = ['૦', '૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯'];
+/** A number in Gujarati numerals. */
+export const guj = (n: number | string) => String(n).replace(/\d/g, (d) => GUJ[Number(d)]);
 
 // Which text sits under which step is an editorial grouping (see SOURCE_NOTES.md).
 // Titles are the headings used in the manual.
@@ -191,3 +196,23 @@ export const imageRefs = raw.filter((l) => /^!\[\]\[image\d+\]/.test(l.trim())).
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const href = (p: string) => `${base}${p}`;
 export const textUrl = (slug: string) => href(`/text/${slug}/`);
+
+// ---------- The book's structure ----------
+// Six parts (the steps of puja), each holding numbered chapters: 2.1, 2.2, 3.1 ...
+// Everything that lists, links or orders the texts reads from here.
+
+export interface Chapter { code: string; part: number; slug: string; title: string; url: string; extent: string; pending: boolean }
+
+export const extentOf = (t: LoadedText) => (t.pending ? 'To be added' : t.count ? `${t.count} ${t.unit}` : '');
+
+export const chapters: Chapter[] = STEPS.flatMap((s, p) =>
+  s.key === 'mantras'
+    ? [{ code: `${p + 1}.1`, part: p, slug: 'mantras', title: 'Daily Mantras to Chant', url: href('/mantras/'), extent: `${mantras.length} mantras`, pending: false }]
+    : texts.filter((t) => t.step === s.key).map((t, i) => ({ code: `${p + 1}.${i + 1}`, part: p, slug: t.slug, title: t.title, url: textUrl(t.slug), extent: extentOf(t), pending: t.pending })),
+);
+
+export const chapterOf = (slug: string) => chapters.find((c) => c.slug === slug)!;
+export const neighbours = (slug: string) => {
+  const i = chapters.findIndex((c) => c.slug === slug);
+  return { prev: chapters[i - 1], next: chapters[i + 1] };
+};

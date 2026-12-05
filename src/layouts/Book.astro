@@ -8,6 +8,7 @@ import '@fontsource/noto-serif-gujarati/gujarati-300.css';
 import '@fontsource/noto-serif-gujarati/gujarati-500.css';
 import '../styles/patola.css';
 import '../styles/book.css';
+import Outline from '../components/Outline.astro';
 import { href } from '../lib/content';
 
 interface Props { title?: string; section?: 'contents' | 'today' | 'puja' | 'mantras' | 'search' | ''; description?: string; bare?: boolean }
@@ -37,6 +38,9 @@ const nav = [
     <link rel="manifest" href={href('/manifest.webmanifest')} />
     <link rel="icon" href={href('/icon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={href('/icon-192.png')} />
+    <!-- The page-to-page fade is opted into here, in the head itself, so the browser knows
+         about it before the stylesheet arrives. -->
+    <style is:inline>@view-transition { navigation: auto; }</style>
     <script is:inline>
       (function () {
         var t = null, s = null;
@@ -49,30 +53,65 @@ const nav = [
   </head>
   <body class:list={[{ bare }]}>
     <a class="skip" href="#main">Skip to the text</a>
-    <header class="running-head">
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- Abhla: the small round mirror stitched into Kutch embroidery and pressed into lippan walls. -->
+        <linearGradient id="abhla" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset=".3" stop-color="#dfe4e8" />
+          <stop offset=".62" stop-color="#8d97a1" />
+          <stop offset="1" stop-color="#c7ced5" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <!-- Wide screens: the outline of the whole book stays in view. -->
+    <aside class="side">
       <a class="book-title" href={href('/')} aria-label="Spiritual Practices, contents">
         <span class="gu" lang="gu" aria-hidden="true">આધ્યાત્મિક સાધના</span>
         <span class="en" aria-hidden="true">Spiritual Practices</span>
       </a>
-      <nav class="head-nav" aria-label="Sections">
-        {nav.map((n) => (
+      <nav class="side-nav" aria-label="Sections">
+        {[...nav.filter((n) => n.key !== 'mantras'), { key: 'search', gu: 'શોધ', label: 'Search', url: href('/search/') }].map((n) => (
           <a href={n.url} aria-current={section === n.key ? 'page' : undefined}>
             <span class="gu" lang="gu" aria-hidden="true">{n.gu}</span><span class="en">{n.label}</span>
           </a>
         ))}
       </nav>
-      <div class="head-tools">
-        <a class="tool" href={href('/search/')} aria-current={section === 'search' ? 'page' : undefined}>
-          <span class="gu" lang="gu" aria-hidden="true">શોધ</span><span class="en">Search</span>
+      <Outline />
+      <button class="tool theme-toggle" type="button" aria-pressed="false">
+        <span class="gu theme-gu" lang="gu" aria-hidden="true">પરોઢ</span><span class="en theme-en">Pre-dawn</span>
+      </button>
+    </aside>
+
+    <div class="stage">
+      <!-- Narrow screens: a head bar above and four tabs below. -->
+      <header class="running-head">
+        <a class="book-title" href={href('/')} aria-label="Spiritual Practices, contents">
+          <span class="gu" lang="gu" aria-hidden="true">આધ્યાત્મિક સાધના</span>
+          <span class="en" aria-hidden="true">Spiritual Practices</span>
         </a>
-        <button class="tool" type="button" id="theme-toggle" aria-pressed="false">
-          <span class="gu" lang="gu" aria-hidden="true" id="theme-gu">પરોઢ</span><span class="en" id="theme-en">Pre-dawn</span>
-        </button>
-      </div>
-    </header>
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
+        <nav class="head-nav" aria-label="Sections">
+          {nav.map((n) => (
+            <a href={n.url} aria-current={section === n.key ? 'page' : undefined}>
+              <span class="gu" lang="gu" aria-hidden="true">{n.gu}</span><span class="en">{n.label}</span>
+            </a>
+          ))}
+        </nav>
+        <div class="head-tools">
+          <a class="tool" href={href('/search/')} aria-current={section === 'search' ? 'page' : undefined}>
+            <span class="gu" lang="gu" aria-hidden="true">શોધ</span><span class="en">Search</span>
+          </a>
+          <button class="tool theme-toggle" type="button" aria-pressed="false">
+            <span class="gu theme-gu" lang="gu" aria-hidden="true">પરોઢ</span><span class="en theme-en">Pre-dawn</span>
+          </button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+    </div>
+
     <nav class="foot-nav" aria-label="Sections">
       {nav.map((n) => (
         <a href={n.url} aria-current={section === n.key ? 'page' : undefined}>
@@ -82,23 +121,30 @@ const nav = [
     </nav>
     <script>
       const root = document.documentElement;
-      const btn = document.getElementById('theme-toggle') as HTMLButtonElement;
+      const toggles = [...document.querySelectorAll<HTMLButtonElement>('.theme-toggle')];
       const meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement;
       const paint = () => {
         const dark = root.dataset.theme === 'predawn';
-        // The button names the theme it switches to: paroḍh is first light, divas is day.
-        document.getElementById('theme-gu')!.textContent = dark ? 'દિવસ' : 'પરોઢ';
-        document.getElementById('theme-en')!.textContent = dark ? 'Daylight' : 'Pre-dawn';
-        btn.setAttribute('aria-pressed', String(dark));
-        btn.setAttribute('aria-label', dark ? 'Switch to the daylight theme' : 'Switch to the pre-dawn theme');
+        // Each button names the theme it switches to: paroḍh is first light, divas is day.
+        for (const b of toggles) {
+          b.querySelector('.theme-gu')!.textContent = dark ? 'દિવસ' : 'પરોઢ';
+          b.querySelector('.theme-en')!.textContent = dark ? 'Daylight' : 'Pre-dawn';
+          b.setAttribute('aria-pressed', String(dark));
+          b.setAttribute('aria-label', dark ? 'Switch to the daylight theme' : 'Switch to the pre-dawn theme');
+        }
         meta.content = dark ? '#17100c' : '#f4ead2';
       };
-      btn.addEventListener('click', () => {
+      for (const b of toggles) b.addEventListener('click', () => {
         root.dataset.theme = root.dataset.theme === 'predawn' ? 'day' : 'predawn';
         try { localStorage.setItem('sp:theme', root.dataset.theme!); } catch {}
         paint();
       });
       paint();
+      // Keep the current chapter in the middle of the outline. The outline scrolls on its own,
+      // so this moves only the outline and never the page.
+      const outline = document.querySelector<HTMLElement>('.outline');
+      const here = outline?.querySelector<HTMLElement>('[aria-current]');
+      if (outline && here) outline.scrollTop += here.getBoundingClientRect().top - outline.getBoundingClientRect().top - (outline.clientHeight - here.offsetHeight) / 2;
       if ('serviceWorker' in navigator && import.meta.env.PROD) {
         addEventListener('load', () => navigator.serviceWorker.register(`${root.dataset.base}/sw.js`).catch(() => {}));
       }
