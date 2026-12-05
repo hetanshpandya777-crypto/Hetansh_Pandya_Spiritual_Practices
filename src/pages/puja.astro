@@ -2,6 +2,7 @@
 import Book from '../layouts/Book.astro';
 import PageHead from '../components/PageHead.astro';
 import ChapterTable from '../components/ChapterTable.astro';
+import Diya from '../components/Diya.astro';
 import { STEPS, chapters, misc, guj } from '../lib/content';
 const lampRule = misc.find((m) => /dhoop|deepam/i.test(m.text))?.text;
 ---
@@ -30,12 +31,7 @@ const lampRule = misc.find((m) => /dhoop|deepam/i.test(m.text))?.text;
         </header>
         {s.key === 'lamp' && (
           <div class="lamp-row">
-            <svg class="lamp" viewBox="0 0 88 104" aria-hidden="true">
-              <ellipse class="glow" cx="44" cy="42" rx="26" ry="34" />
-              <path class="flame" d="M44 14 C54 34 58 44 44 62 C30 44 34 34 44 14 Z" />
-              <path class="bowl" d="M12 68 H76 C72 86 60 94 44 94 C28 94 16 86 12 68 Z" />
-              <path class="bowl" d="M32 94 L28 102 H60 L56 94" />
-            </svg>
+            <Diya id="diya-puja" class="lamp" lightable />
             {lampRule && <p class="lede">{lampRule}</p>}
           </div>
         )}
@@ -79,5 +75,27 @@ const lampRule = misc.find((m) => /dhoop|deepam/i.test(m.text))?.text;
     });
     addEventListener('hashchange', () => { const i = asked(); if (i !== null) show(i, true); });
     show(at);
+
+    // The lamp of step 1 is lit by hand, and stays lit for the rest of the day.
+    const lamp = document.getElementById('diya-puja') as HTMLButtonElement | null;
+    if (lamp) {
+      const say = lamp.querySelector('.diya-say')!;
+      const paint = (lit: boolean, fresh = false) => {
+        lamp.classList.toggle('lit', lit);
+        lamp.classList.toggle('igniting', lit && fresh);
+        lamp.setAttribute('aria-pressed', String(lit));
+        say.innerHTML = lit
+          ? '<span class="gu" lang="gu" aria-hidden="true">દીવો પ્રગટ્યો</span><span class="en">The lamp is lit</span>'
+          : '<span class="gu" lang="gu" aria-hidden="true">દીવો પ્રગટાવો</span><span class="en">Tap to light the lamp</span>';
+      };
+      let lit = false;
+      try { lit = localStorage.getItem('sp:lamp') === today; } catch {}
+      paint(lit);
+      lamp.addEventListener('click', () => {
+        lit = !lit;
+        try { if (lit) localStorage.setItem('sp:lamp', today); else localStorage.removeItem('sp:lamp'); } catch {}
+        paint(lit, true);
+      });
+    }
   </script>
 </Book>

@@ -1,0 +1,15 @@
+---
+// A clay diya, drawn in the round: a teardrop bowl with its spout, oil catching the light,
+// a wick, and a flame in four layers (glow, outer, inner, core) that flicker out of step,
+// so it never repeats the same way twice. The flame stretches as the page scrolls.
+// With `lightable` it is a button: the lamp starts unlit each day until it is lit.
+import DiyaArt from './DiyaArt.astro';
+interface Props { id?: string; class?: string; lightable?: boolean }
+const { id = 'diya', class: cls = '', lightable = false } = Astro.props;
+---
+{lightable ? (
+  <button class:list={['diya-btn', cls]} type="button" id={id} aria-pressed="false">
+    <DiyaArt id={`${id}-art`} />
+    <span class="diya-say"><span class="gu" lang="gu" aria-hidden="true">દીવો પ્રગટાવો</span><span class="en">Tap to light the lamp</span></span>
+  </button>
+) : <DiyaArt id={id} class={cls} />}

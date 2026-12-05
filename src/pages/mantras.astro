@@ -38,7 +38,7 @@ const tithi = mantras.filter((m) => m.tithi).length;
 
     <div class="entries">
       {mantras.map((m, i) => (
-        <article class:list={['mantra', 'entry', 'unit', { both: m.deva.length && m.latin.length }]} id={m.id} data-no={i + 1}
+        <article class:list={['mantra', 'entry', 'unit', 'slab', { both: m.deva.length && m.latin.length }]} id={m.id} data-no={i + 1}
           data-count={m.count ?? ''} data-daily={m.daily ? '' : undefined} data-tithi={m.tithi ? '' : undefined}>
           <p class="purpose">{m.note}</p>
           {m.deva.length > 0 && <p class="deva"><Lines lines={m.deva} /></p>}
@@ -133,7 +133,7 @@ const tithi = mantras.filter((m) => m.tithi).length;
         const x = String(50 + 46 * Math.cos(a)), y = String(50 + 46 * Math.sin(a));
         const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'bead');
         const ring = document.createElementNS(NS, 'circle'); ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', String(r)); ring.setAttribute('class', 'ring');
-        const pip = document.createElementNS(NS, 'circle'); pip.setAttribute('cx', x); pip.setAttribute('cy', y); pip.setAttribute('r', String(r * 0.38)); pip.setAttribute('class', 'pip');
+        const pip = document.createElementNS(NS, 'circle'); pip.setAttribute('cx', x); pip.setAttribute('cy', y); pip.setAttribute('r', String(r * 0.86)); pip.setAttribute('class', 'pip');
         g.append(ring, pip);
         mala.append(g);
       }

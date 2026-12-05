@@ -1,21 +1,18 @@
 ---
 // One small drawing at the head of a page, chosen for what the page is for.
-//   diya      a clay lamp, for the texts and mantras
+//   diya      a clay lamp with a living flame, for the texts and mantras
 //   chabutro  the bird feeder at the mouth of an Ahmedabad pol, for the daily page
 //   chopda    the red-bound account book, for the rules
 //   garbo     the pierced lamp-pot of Garba, for the heritage page
 import Garbo from './Garbo.astro';
+import Diya from './Diya.astro';
 interface Props { name: 'diya' | 'chabutro' | 'chopda' | 'garbo' }
 const { name } = Astro.props;
 ---
 {name === 'garbo' ? (
   <Garbo id="garbo-emblem" class="emblem" />
 ) : name === 'diya' ? (
-  <svg class="emblem diya" viewBox="0 0 40 56" aria-hidden="true" focusable="false">
-    <ellipse class="glow" cx="20" cy="24" rx="15" ry="20" />
-    <path class="flame" d="M20 6 C26 18 28 25 20 36 C12 25 14 18 20 6 Z" />
-    <path class="bowl" d="M4 40 H36 C34 49 28 53 20 53 C12 53 6 49 4 40 Z" />
-  </svg>
+  <Diya id="diya-emblem" class="emblem" />
 ) : name === 'chabutro' ? (
   <svg class="emblem chabutro" viewBox="0 0 48 64" aria-hidden="true" focusable="false">
     <path class="line" d="M24 1 V6 M11 15 Q24 3 37 15 M13 15 H35 V22 H13 Z M17 22 V17.5 Q19 15.8 21 17.5 V22 M27 22 V17.5 Q29 15.8 31 17.5 V22" />

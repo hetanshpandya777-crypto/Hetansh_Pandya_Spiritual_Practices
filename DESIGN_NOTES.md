@@ -40,6 +40,16 @@ Quiet pages and one bright thing. The book is indigo, the night of the cover car
 
 All text meets WCAG AA; the lowest pair is 5.6:1.
 
+## Depth and life
+
+- **The diya is alive.** A clay lamp drawn in the round: teardrop bowl, oil that catches the light, a wick, and a flame in four layers that flicker out of step, so it never repeats. The flame stretches and leans with the speed of the scroll and settles back. On the Puja page the lamp of step 1 starts unlit each day and is lit by tapping it.
+- **Light falls from above.** Raised things (tiles, slabs, buttons, the lock) catch it on their top edge and cast a soft shadow; trays and pressed buttons sink in. One set of five values (`--hi`, `--lo`, `--drop`, `--tray`, `--tile-bg`) makes all of it, in both looks.
+- Each mantra and each heritage entry is a raised leaf to the right of the margin line; the numbers stay in the gutter.
+- The Puja stairs are blocks with lit treads and shaded risers, descending to water that laps.
+- Japa beads are carnelian spheres; the meru is gold.
+- On a computer, tiles tilt a few degrees toward the pointer and catch a glint of light.
+- All motion stops when the device asks for reduced motion.
+
 ## On a phone
 
 - The cover puts the lamp first, with the title centred beneath it.

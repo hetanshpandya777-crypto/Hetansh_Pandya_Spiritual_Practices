@@ -81,9 +81,23 @@
   --head-h: 4rem;
   --foot-h: 0rem;
   --reader-scale: 1;
+
+  /* Depth. Light falls from above: raised things catch it on their top edge and cast a soft
+     shadow below; trays are pressed in. The same five values make every tile, slab and button. */
+  --hi: rgba(255, 255, 255, 0.65);
+  --lo: rgba(90, 60, 30, 0.16);
+  --drop: rgba(70, 45, 20, 0.26);
+  --tray: rgba(90, 60, 30, 0.05);
+  --glare: rgba(255, 255, 255, 0.5);
+  --tile-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1) 45%, rgba(90, 60, 30, 0.04));
+  --slab: linear-gradient(180deg, #f8f3e6, #efe6d0);
+  --raise: inset 0 1px 0 var(--hi), inset 0 -1px 0 var(--lo), 0 1px 1px var(--drop), 0 10px 20px -12px var(--drop);
+  --raise-up: inset 0 1px 0 var(--hi), inset 0 -1px 0 var(--lo), 0 2px 3px var(--drop), 0 22px 32px -16px var(--drop);
+  --sink: inset 0 2px 5px var(--lo), inset 0 -1px 0 var(--hi);
+  --slab-pad: 0.875rem;
   color-scheme: light;
 }
-@media (min-width: 48rem) { :root { --pad: var(--s4); --gutter: 3.5rem; --gap: var(--s3); } }
+@media (min-width: 48rem) { :root { --pad: var(--s4); --gutter: 3.5rem; --gap: var(--s3); --slab-pad: 1.25rem; } }
 
 /* The book is indigo, the night of the cover carried through every page, with ajrakh's star
    lattice laid faintly over it. The daylight version (khadi) is one tap away. */
@@ -102,6 +116,13 @@
   --on-fill: #f6efde;
   --band: #c04a2e;
   --cloth: #1c2547;
+  --hi: rgba(255, 255, 255, 0.075);
+  --lo: rgba(0, 0, 0, 0.38);
+  --drop: rgba(3, 6, 18, 0.6);
+  --tray: rgba(0, 0, 0, 0.16);
+  --glare: rgba(255, 236, 190, 0.09);
+  --tile-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012) 45%, rgba(0, 0, 0, 0.1));
+  --slab: linear-gradient(180deg, #222c55, #1d2649);
   --khadi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='%23f3ecdc' stroke-opacity='.042'%3E%3Crect x='15' y='15' width='14' height='14'/%3E%3Crect x='15' y='15' width='14' height='14' transform='rotate(45 22 22)'/%3E%3Cpath d='M0 22h7M37 22h7M22 0v7M22 37v7'/%3E%3C/g%3E%3Ccircle cx='22' cy='22' r='1.8' fill='%23c04a2e' fill-opacity='.28'/%3E%3Cg fill='%23f3ecdc' fill-opacity='.07'%3E%3Ccircle r='1.4'/%3E%3Ccircle cx='44' r='1.4'/%3E%3Ccircle cy='44' r='1.4'/%3E%3Ccircle cx='44' cy='44' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .88 0 0 0 0 .8 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme: dark;
@@ -283,6 +304,7 @@ body.bare main { display: block; padding: 0; }
 .page-head.has-emblem { position: relative; padding-right: 4.5rem; }
 .page-head .emblem { position: absolute; right: 0; bottom: var(--s3); width: 3.25rem; height: 4.25rem; overflow: visible; }
 .page-head .emblem.garbo { width: 4.5rem; height: 4.5rem; right: -0.5rem; }
+.page-head .emblem.diya { width: 4.75rem; height: 4.75rem; right: -0.6rem; bottom: var(--s2); }
 .emblem .line, .emblem.chopda .stitch, .emblem.chopda .tie { fill: none; stroke: var(--sindoor); stroke-width: 1.3; stroke-linejoin: round; }
 .emblem .tray { fill: var(--gold); }
 .emblem .bird { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; }
@@ -405,7 +427,7 @@ a.cell:hover { background: var(--paper-deep); color: var(--ink); }
 .t-pennant.b { fill: #b57a1c; }
 .t-edge { fill: none; stroke: var(--cloth-ivory); stroke-width: 0.8; stroke-dasharray: 1.6 1.6; opacity: 0.75; }
 .t-ring { fill: none; stroke: var(--cloth-ivory); stroke-width: 1.2; stroke-dasharray: 1 1.3; }
-.t-mirror { fill: url(#abhla); }
+.t-mirror { fill: url(#g-abhla); }
 .t-bead { fill: var(--zari); }
 
 /* Shubh and labh: the two words that open a ledger. */
@@ -441,7 +463,7 @@ a.cell:hover { background: var(--paper-deep); color: var(--ink); }
 
 /* Tied dots on the cover are stitched mirrors: a ring of running stitch around a disc of glass. */
 .knot { fill: none; stroke: var(--cloth-ivory); stroke-width: 1.3; stroke-dasharray: 1.3 1.5; }
-.seed { fill: url(#abhla); }
+.seed { fill: url(#g-abhla); }
 
 .cloth .sec-head { border-color: var(--zari); }
 .cloth .sec-head h2 .gu { color: var(--cloth-ivory); }
@@ -665,16 +687,14 @@ dialog.japa :focus-visible { outline-color: var(--cloth-ivory); }
 }
 .puja-step { min-height: 18rem; }
 .puja-step:not([hidden]) { animation: settle 0.5s ease both; }
+/* The step heading takes focus so a screen reader announces it; it needs no ring. */
+.puja-step h2:focus { outline: none; }
 /* The step's numeral takes the gutter, like every other number in the book. */
 .page .puja-step .sec-head { padding-left: 0; }
 .puja-step .sec-head h2 { flex: 1; grid-template-columns: var(--gutter) minmax(0, 1fr); column-gap: var(--gap); align-items: baseline; }
 .puja-step .sec-head h2 .guj { text-align: right; font-size: 2.25rem; line-height: 1; color: var(--sindoor); }
 .puja-step .sec-head h2 .en { font-weight: 300; font-size: clamp(1.25rem, 4.6vw, 1.75rem); line-height: 1.25; letter-spacing: -0.01em; color: var(--maroon); }
 .lamp-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s3); padding-block: var(--s2); }
-.lamp { display: block; width: 4rem; height: 4.75rem; }
-.flame { fill: var(--sindoor); transform-box: fill-box; transform-origin: 50% 90%; animation: flicker 4s ease-in-out infinite; }
-.glow { fill: var(--gold); opacity: 0.18; }
-.bowl { fill: none; stroke: var(--gold); stroke-width: 1.4; }
 .puja-nav { display: flex; justify-content: space-between; gap: var(--s2); margin-top: var(--s6); }
 
 /* ---------- Rules ---------- */
@@ -717,7 +737,7 @@ dialog.japa :focus-visible { outline-color: var(--cloth-ivory); }
 .sw-name .gu { font-family: var(--guj); font-size: 1.05rem; color: var(--maroon); }
 .sw-name .en { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.04em; color: var(--ink-soft); }
 .sw-khadi { background: #f3ecdc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .8' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .15 0 0 0 .9 -.36'/%3E%3C/filter%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .012' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .15 0 0 0 .8 -.33'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23w)'/%3E%3Crect width='200' height='200' filter='url(%23v)'/%3E%3C/svg%3E"); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); }
-.sw-ajrakh { background: #1c2547 var(--weave); }
+.sw-ajrakh { background: radial-gradient(circle at 50% 40%, rgba(226, 173, 72, 0.12), transparent 70%), var(--weave), #141b38; background-size: auto, 30px 30px, auto; }
 .sw-patola { background: var(--patola) center / var(--patola-w) var(--patola-h); }
 .sw-bandhani { background: radial-gradient(circle, #e2ad48 0 1px, #f3ecdc 1.3px 2.6px, transparent 3px) 0 0 / 14px 14px, radial-gradient(circle, #f3ecdc 0 1.6px, transparent 2px) 7px 7px / 14px 14px, #8c2a1a; }
 .sw-gharchola { background: radial-gradient(circle, #f3ecdc 0 2.2px, transparent 2.6px) 0 0 / 26px 26px, linear-gradient(90deg, #e2ad48 1px, transparent 1px) 13px 0 / 26px 26px, linear-gradient(#e2ad48 1px, transparent 1px) 0 13px / 26px 26px, #8c2a1a; }
@@ -767,6 +787,98 @@ dialog.japa :focus-visible { outline-color: var(--cloth-ivory); }
 .results .entry a { display: block; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
 .results .entry a:hover { color: var(--maroon); }
 .results mark { background: color-mix(in srgb, var(--gold) 35%, transparent); color: inherit; }
+
+/* ---------- The living diya ---------- */
+
+.diya { display: block; overflow: visible; }
+.diya .d-dots circle { fill: #e9b548; opacity: 0.8; }
+.diya .d-wick { fill: none; stroke: #2a160c; stroke-width: 2.2; stroke-linecap: round; }
+.diya .d-halo { fill: #ffb43a; opacity: 0.5; }
+.diya .d-inner { fill: #fff0b8; }
+.diya .d-core { fill: #fffdf0; }
+.diya .d-base { fill: #7d95ff; opacity: 0.55; }
+.diya :is(.d-flame, .d-stretch, .d-outer, .d-inner, .d-halo, .d-core) { transform-box: fill-box; transform-origin: 50% 100%; }
+.diya .d-glow { transform-box: fill-box; transform-origin: center; animation: d-glow 2.6s ease-in-out infinite; }
+/* Four layers, four rhythms, so the flame never repeats itself. Scrolling stretches it. */
+.diya .d-flame { animation: d-sway 3.1s ease-in-out infinite; }
+.diya .d-stretch { transform: scale(calc(1 - var(--pull, 0) * 0.3), calc(1 + var(--pull, 0) * 0.9)) skewX(calc(var(--lean, 0) * 1deg)); }
+.diya .d-outer { animation: d-flick 1.3s ease-in-out infinite; }
+.diya .d-inner { animation: d-flick 0.9s ease-in-out infinite reverse; }
+.diya .d-halo { animation: d-halo 2.2s ease-in-out infinite; }
+.diya .d-core { animation: d-flick 1.7s ease-in-out infinite; }
+@keyframes d-sway { 0%, 100% { transform: rotate(-1.5deg); } 25% { transform: rotate(1.2deg); } 50% { transform: rotate(-0.6deg); } 75% { transform: rotate(1.8deg); } }
+@keyframes d-flick { 0%, 100% { transform: scale(1, 1); } 18% { transform: scale(0.95, 1.07); } 34% { transform: scale(1.04, 0.94); } 52% { transform: scale(0.97, 1.05) skewX(-2deg); } 70% { transform: scale(1.03, 0.96) skewX(2deg); } 86% { transform: scale(0.98, 1.03); } }
+@keyframes d-halo { 0%, 100% { opacity: 0.42; transform: scale(1); } 40% { opacity: 0.6; transform: scale(1.06, 1.12); } 70% { opacity: 0.46; transform: scale(0.97); } }
+@keyframes d-glow { 0%, 100% { opacity: 0.85; transform: scale(1); } 35% { opacity: 1; transform: scale(1.05); } 65% { opacity: 0.9; transform: scale(0.98); } }
+
+/* The lamp on the Puja page is lit by hand. */
+.diya-btn { display: grid; justify-items: center; gap: 0.2rem; padding: 0; background: none; border: 0; cursor: pointer; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.diya-btn .diya { width: 7.5rem; height: 7.5rem; }
+.diya-btn :is(.d-flame, .d-light) { transition: opacity 0.7s ease; }
+.diya-btn:not(.lit) :is(.d-flame, .d-light) { opacity: 0; }
+.diya-btn.igniting .d-stretch { animation: d-ignite 1s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+@keyframes d-ignite { 0% { transform: scale(0.1, 0.1); opacity: 0; } 55% { transform: scale(1.15, 1.4); opacity: 1; } 100% { transform: scale(1, 1); } }
+.diya-say { display: grid; justify-items: center; line-height: 1.3; }
+.diya-say .gu { font-family: var(--guj); font-size: 1rem; color: var(--maroon); }
+.diya-say .en { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.04em; color: var(--ink-soft); }
+.diya-btn:hover .diya-say .en { color: var(--sindoor); }
+.diya-btn:focus-visible { outline-offset: 4px; }
+
+/* ---------- Depth ---------- */
+
+/* Trays pressed in, tiles raised out of them. */
+.cells, .prevnext, .swatches { background: var(--tray); box-shadow: var(--sink); }
+.cell, .prevnext a, .swatches a { background-color: transparent; background-image: radial-gradient(circle at var(--gx, 50%) var(--gy, -30%), var(--glare), transparent 62%), var(--tile-bg); box-shadow: var(--raise); }
+a.cell:hover, .prevnext a:hover, .swatches a:hover { background-color: transparent; box-shadow: var(--raise-up); }
+.prevnext .void { background: none; box-shadow: none; border-color: transparent; }
+.tilt { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; }
+.tilt:hover { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px); transition: transform 0.12s linear, box-shadow 0.3s ease; }
+.awaiting-text { background: var(--tray); box-shadow: var(--sink); }
+.lock { background-image: var(--tile-bg); box-shadow: var(--raise); }
+
+/* Slabs: each mantra and each heritage entry is a raised leaf to the right of the margin line. */
+.slab { padding-left: calc(var(--col) + var(--slab-pad)); padding-right: var(--slab-pad); border-bottom: 0; }
+.slab::after { content: ''; position: absolute; z-index: -1; left: calc(var(--gutter) + var(--gap) / 2 + 5px); right: 0; top: var(--s1); bottom: var(--s1); border-radius: 3px; background: var(--slab); box-shadow: var(--raise); }
+
+/* Buttons press in. */
+.btn { background-image: var(--tile-bg); box-shadow: var(--raise); transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease; }
+.btn:hover { box-shadow: var(--raise-up); transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); box-shadow: var(--sink); }
+.seg { background: var(--tray); box-shadow: var(--sink); }
+.seg .btn { background-image: none; box-shadow: none; transform: none; }
+.seg .btn[aria-pressed='true'] { background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.05)); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4); }
+
+/* Bars float above the page. */
+.running-head { box-shadow: 0 8px 18px -12px var(--drop); }
+.foot-nav { box-shadow: 0 -8px 18px -12px var(--drop); }
+.reader-bar { box-shadow: 0 -10px 22px -14px var(--drop); }
+@media (min-width: 64rem) { .side { box-shadow: 10px 0 24px -18px var(--drop); z-index: 2; } }
+:root:not([data-theme='day']) :is(.page-head h1, .sec-head h2) { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4); }
+
+/* The vav in the round: each step a block with a lit tread and a shaded riser, descending to water. */
+.puja-steps li + li::before { display: none; }
+.puja-steps button { position: relative; border-top: 0; background: linear-gradient(180deg, var(--tread, rgba(255, 255, 255, 0.14)) 0 7px, var(--riser, var(--paper-deep)) 7px 100%); box-shadow: inset 0 1px 0 var(--hi), inset -1px 0 0 var(--lo), 6px 10px 14px -10px var(--drop); }
+.puja-steps button.done { --tread: color-mix(in srgb, var(--sindoor) 65%, transparent); --riser: color-mix(in srgb, var(--sindoor) 22%, var(--paper-deep)); }
+.puja-steps button[aria-current='step'] { --tread: color-mix(in srgb, var(--sindoor) 85%, white 10%); --riser: var(--fill); background: linear-gradient(180deg, var(--tread) 0 7px, var(--riser) 7px 100%); }
+.puja-steps button .guj { margin-top: 7px; }
+.puja-steps .water path { animation: lap 3.4s ease-in-out infinite; }
+.puja-steps .water path:nth-child(2) { animation-delay: -1.1s; }
+.puja-steps .water path:nth-child(3) { animation-delay: -2.2s; }
+@keyframes lap { 0%, 100% { transform: translateX(-1.5px); } 50% { transform: translateX(1.5px); } }
+
+/* Japa beads in the round. */
+.bead .pip { fill: url(#g-bead); }
+.bead.told .ring { stroke: rgba(233, 167, 122, 0.45); }
+.bead.meru { fill: url(#g-bead-gold); stroke: none; }
+
+/* The cover: the toran hangs off the cloth, the woven border lies on top of it. */
+.toran { position: relative; z-index: 1; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.45)); }
+.patola-band { position: relative; z-index: 1; box-shadow: 0 -4px 10px -4px rgba(0, 0, 0, 0.5), 0 6px 12px -6px rgba(0, 0, 0, 0.45); }
+.gu-title { text-shadow: 0 3px 16px rgba(0, 0, 0, 0.45), 0 0 34px rgba(242, 181, 68, 0.12); }
+.gharchola ol { background: rgba(0, 0, 0, 0.2); box-shadow: inset 0 2px 9px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.06); }
+.gharchola li { background: radial-gradient(circle at var(--gx, 50%) var(--gy, -30%), rgba(255, 236, 190, 0.11), transparent 62%), linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.16)), var(--cloth); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 1px rgba(0, 0, 0, 0.4), 0 12px 20px -12px rgba(0, 0, 0, 0.75); }
+.gharchola li.tilt:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 2px 3px rgba(0, 0, 0, 0.45), 0 24px 32px -16px rgba(0, 0, 0, 0.8); }
+.gharchola a:hover, .gharchola a:focus-visible { background: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

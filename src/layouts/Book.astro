@@ -57,12 +57,24 @@ const nav = [
     <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
         <!-- Abhla: the small round mirror stitched into Kutch embroidery and pressed into lippan walls. -->
-        <linearGradient id="abhla" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="g-abhla" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#ffffff" />
           <stop offset=".3" stop-color="#dfe4e8" />
           <stop offset=".62" stop-color="#8d97a1" />
           <stop offset="1" stop-color="#c7ced5" />
         </linearGradient>
+        <!-- Japa beads in the round: carnelian, and the gold meru. -->
+        <radialGradient id="g-bead" cx=".36" cy=".3" r=".75">
+          <stop offset="0" stop-color="#ffd9bd" />
+          <stop offset=".28" stop-color="#e07a45" />
+          <stop offset=".75" stop-color="#a73e1d" />
+          <stop offset="1" stop-color="#5e1d0c" />
+        </radialGradient>
+        <radialGradient id="g-bead-gold" cx=".36" cy=".3" r=".75">
+          <stop offset="0" stop-color="#fff3c8" />
+          <stop offset=".35" stop-color="#e9b548" />
+          <stop offset="1" stop-color="#8a5a12" />
+        </radialGradient>
       </defs>
     </svg>
 
@@ -149,6 +161,36 @@ const nav = [
         document.body.classList.toggle('head-away', dy > 0 && y > 96);
         lastY = y;
       }, { passive: true });
+      // Depth, for a mouse: raised tiles tilt toward the pointer and catch a little light.
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        for (const el of document.querySelectorAll<HTMLElement>('a.cell, .prevnext a, .swatches a, .gharchola li')) {
+          el.classList.add('tilt');
+          el.addEventListener('pointermove', (e) => {
+            const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+            el.style.setProperty('--ry', `${((x - 0.5) * 8).toFixed(2)}deg`);
+            el.style.setProperty('--rx', `${((0.5 - y) * 8).toFixed(2)}deg`);
+            el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+            el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+          });
+          el.addEventListener('pointerleave', () => { for (const k of ['--rx', '--ry', '--gx', '--gy']) el.style.removeProperty(k); });
+        }
+      }
+      // The flame is alive: it stretches with the speed of the scroll and settles back.
+      if (!still && document.querySelector('.diya')) {
+        let pull = 0, prev = scrollY, raf = 0;
+        const settle = () => {
+          pull *= 0.86;
+          root.style.setProperty('--pull', Math.abs(pull).toFixed(3));
+          root.style.setProperty('--lean', (pull * 14).toFixed(2));
+          raf = Math.abs(pull) > 0.002 ? requestAnimationFrame(settle) : (root.style.setProperty('--pull', '0'), root.style.setProperty('--lean', '0'), 0);
+        };
+        addEventListener('scroll', () => {
+          const dy = scrollY - prev; prev = scrollY;
+          pull = Math.max(-0.35, Math.min(0.35, pull + dy * 0.004));
+          if (!raf) raf = requestAnimationFrame(settle);
+        }, { passive: true });
+      }
       // Keep the current chapter in the middle of the outline. The outline scrolls on its own,
       // so this moves only the outline and never the page.
       const outline = document.querySelector<HTMLElement>('.outline');

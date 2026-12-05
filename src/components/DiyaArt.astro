@@ -1,0 +1,62 @@
+---
+// The drawing of the diya. See Diya.astro for what it is and how it behaves.
+interface Props { id: string; class?: string }
+const { id, class: cls = '' } = Astro.props;
+const dots = Array.from({ length: 9 }, (_, i) => {
+  const t = (i + 0.5) / 9, x = 18 + t * 82;
+  return { x: +x.toFixed(1), y: +(97 + Math.sin(t * Math.PI) * 5).toFixed(1) };
+});
+---
+<svg class:list={['diya', cls]} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id={`${id}-glow`}>
+      <stop offset="0" stop-color="#ffd27a" stop-opacity=".55" />
+      <stop offset=".45" stop-color="#f2a93c" stop-opacity=".16" />
+      <stop offset="1" stop-color="#f2a93c" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={`${id}-body`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c4622f" />
+      <stop offset=".5" stop-color="#8a3517" />
+      <stop offset="1" stop-color="#40150a" />
+    </linearGradient>
+    <radialGradient id={`${id}-shine`} cx=".3" cy=".25" r=".7">
+      <stop offset="0" stop-color="#fff1d8" stop-opacity=".35" />
+      <stop offset="1" stop-color="#fff1d8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e08a52" />
+      <stop offset="1" stop-color="#9c4320" />
+    </linearGradient>
+    <radialGradient id={`${id}-oil`} cx=".86" cy=".2" r=".9">
+      <stop offset="0" stop-color="#ffe39a" />
+      <stop offset=".35" stop-color="#c98a24" />
+      <stop offset="1" stop-color="#4f2c0e" />
+    </radialGradient>
+    <linearGradient id={`${id}-outer`} x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff7a18" />
+      <stop offset=".55" stop-color="#ffb43a" />
+      <stop offset="1" stop-color="#ffd76a" stop-opacity=".9" />
+    </linearGradient>
+    <filter id={`${id}-soft`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6" /></filter>
+  </defs>
+  <g class="d-light">
+    <circle class="d-glow" cx="98" cy="40" r="54" fill={`url(#${id}-glow)`} />
+    <ellipse cx="60" cy="112" rx="50" ry="6" fill="#f2b544" opacity=".2" filter={`url(#${id}-soft)`} />
+  </g>
+  <ellipse cx="58" cy="111" rx="40" ry="4.5" fill="#000" opacity=".35" filter={`url(#${id}-soft)`} />
+  <path d="M10 80 C12 98 34 110 58 110 C84 110 104 98 108 82 Z" fill={`url(#${id}-body)`} />
+  <path d="M10 80 C12 98 34 110 58 110 C84 110 104 98 108 82 Z" fill={`url(#${id}-shine)`} />
+  <g class="d-dots">{dots.map((d) => <circle cx={d.x} cy={d.y} r="1.5" />)}</g>
+  <path d="M10 80 C10 70 34 66 56 66 C76 66 98 69 114 62 C106 76 84 90 58 90 C34 90 10 88 10 80 Z" fill={`url(#${id}-rim)`} />
+  <path d="M20 80 C20 73 38 71 56 71 C72 71 90 72 104 66 C96 76 78 85 58 85 C38 85 20 85 20 80 Z" fill={`url(#${id}-oil)`} />
+  <path class="d-wick" d="M104 67 Q103 61 100.5 56" />
+  <g class="d-flame">
+    <g class="d-stretch">
+      <path class="d-halo" d="M100.5 18 C111 32 114 44 108 53 C105 58 96 58 93 53 C87 44 90 32 100.5 18 Z" filter={`url(#${id}-soft)`} />
+      <path class="d-outer" d="M100.5 22 C108.5 34 110.5 44 106.5 52 C104.5 56 96.5 56 94.5 52 C90.5 44 92.5 34 100.5 22 Z" fill={`url(#${id}-outer)`} />
+      <path class="d-inner" d="M100.5 33 C105 40 106 46 103.5 51.5 C102 54 99 54 97.5 51.5 C95 46 96 40 100.5 33 Z" />
+      <ellipse class="d-core" cx="100.5" cy="50" rx="2.3" ry="4.4" />
+      <ellipse class="d-base" cx="100.5" cy="54.5" rx="3.4" ry="1.8" />
+    </g>
+  </g>
+</svg>

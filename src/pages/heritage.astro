@@ -30,7 +30,7 @@ const swatches = ['khadi', 'ajrakh', 'patola', 'bandhani', 'gharchola', 'abhla',
                 {id === 'abhla' && (
                   <svg viewBox="0 0 60 60" focusable="false">
                     {[[30, 30, 6], [13, 13, 3.6], [47, 13, 3.6], [13, 47, 3.6], [47, 47, 3.6], [30, 10, 2.4], [30, 50, 2.4], [10, 30, 2.4], [50, 30, 2.4]].map(([x, y, r]) => (
-                      <g><circle cx={x} cy={y} r={r + 2.2} class="ring" /><circle cx={x} cy={y} r={r} fill="url(#abhla)" /></g>
+                      <g><circle cx={x} cy={y} r={r + 2.2} class="ring" /><circle cx={x} cy={y} r={r} fill="url(#g-abhla)" /></g>
                     ))}
                   </svg>
                 )}
@@ -65,7 +65,7 @@ const swatches = ['khadi', 'ajrakh', 'patola', 'bandhani', 'gharchola', 'abhla',
         </header>
         <ol class="entries items">
           {g.items.map((it) => (
-            <li class="entry unit" id={it.id} data-no={numberOf(it.id)}>
+            <li class="entry unit slab" id={it.id} data-no={numberOf(it.id)}>
               <h3><span class="gu" lang="gu">{it.gu}</span><span class="en">{it.en}</span></h3>
               <p class="place">{it.place}</p>
               <p>{it.text}</p>
